@@ -1,16 +1,29 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fdf6e9">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fcf6e9">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Scroll Spanish">
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="app.css">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css?v=3">
 <title>Scroll Spanish</title>
 </head>
 <body>
-<header><div class="top"><a class="wordmark" href="#feed" aria-label="Scroll Spanish home"><span class="brandmark">S</span> Scroll <strong>Spanish</strong></a><button class="streak" data-nav="progress" aria-label="View learning progress"><span>🔥</span> <b id="streak">0</b> <small>day streak</small></button></div><div id="chips" class="chips" aria-label="Topics"></div></header>
-<main id="main" tabindex="-1"></main>
-<nav id="bottom" aria-label="Main navigation"></nav>
-<div id="toast" role="status" aria-live="polite"></div>
-<script src="phrases.js"></script><script src="app.js"></script>
+<section id="welcome" class="welcome" aria-label="Scroll Spanish">
+  <div class="welcome-wordmark"><span>Scroll</span><strong>Spanish<span class="period">.</span></strong></div>
+</section>
+<main id="topics" class="topics-screen" hidden>
+  <div class="topic-content">
+    <h1>What do you want<br>to practice today?</h1>
+    <div id="topic-list" class="topic-list" aria-label="Practice topics"></div>
+  </div>
+</main>
+<main id="lesson" class="lesson" hidden aria-label="Spanish flashcards">
+  <button id="back" class="back" aria-label="Choose another topic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button>
+  <div id="cards" class="cards" tabindex="0" aria-label="Swipe up for the next flashcard"></div>
+</main>
+<div id="notice" class="notice" role="status" aria-live="polite"></div>
+<script src="phrases.js"></script><script src="app.js?v=3"></script>
 </body>
 </html>

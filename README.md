@@ -1,12 +1,6 @@
 # Scroll Spanish
+Minimal, mobile-first illustrated Spanish flashcard PWA. Choose a collection, swipe vertically and tap each phrase to switch between Spanish and English. A small speaker plays Spanish audio using available system voices. The app contains 519 phrases and 64 illustrated scenes.
+ 
+Visit https://navjot-nangia.github.io/spanish_learn_app/ — on iPhone, Safari → Share → Add to Home Screen. Works offline after the first successful cache installation; pronunciation depends on system voice availability. No account or backend required. Existing local progress from older releases is not deleted, but the minimalist interface no longer displays it.
 
-Mobile-first illustrated Spanish practice PWA. Swipe through 500+ phrases, reveal English translations, listen at normal or slow speed, bookmark phrases, track progress, and answer quizzes. Every original phrase has its own original AI-generated illustrated scene; expanded lessons share relevant topic art.
-
-## Install
-Visit https://navjot-nangia.github.io/spanish_learn_app/ . On iPhone use Safari → Share → Add to Home Screen. The app is static and runs offline after the initial successful cache installation.
-
-## Privacy
-Progress stays in browser localStorage. Speaking practice records and replays audio locally without uploading it. Audio playback uses Spanish system voices available locally on the device. No account, API or backend is required.
-
-## Deploy
-GitHub Pages: main, / (root). No build step. Bump the cache name in sw.js on updates.
+Hosted with GitHub Pages, main / root. No build step.
