@@ -1,4 +1,4 @@
-const CACHE='scroll-spanish-v2-illustrated';
+const CACHE='scroll-spanish-v2-illustrated-r2';
 const FILES=['./','index.html','manifest.json','icon.svg','app.css','app.js','phrases.js','atlas1.webp','atlas2.webp','atlas3.webp','atlas4.webp','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('scroll-spanish-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

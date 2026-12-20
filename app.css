@@ -13,3 +13,5 @@ header{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top,
 .quiz-card .scene.square{width:min(160px,calc((100dvh - var(--header) - var(--nav))*.25))}
 .topic-card .scene.square{width:100%;aspect-ratio:1;max-height:none}
 @media(max-height:740px){.card .scene.square{width:min(100%,270px,calc((100dvh - var(--header) - var(--nav) - 24px)*.30))}.quiz-card .scene.square{width:120px}}
+
+.chips button{flex:0 0 auto}
