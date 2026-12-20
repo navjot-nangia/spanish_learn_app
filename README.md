@@ -1,17 +1,12 @@
 # Scroll Spanish
 
-A reels-style feed of conversational Spanish phrases. Installable as a PWA and works offline after the first visit.
+Mobile-first illustrated Spanish practice PWA. Swipe through 500+ phrases, reveal English translations, listen at normal or slow speed, bookmark phrases, track progress, and answer quizzes. Every original phrase has its own original AI-generated illustrated scene; expanded lessons share relevant topic art.
 
-## Put it on GitHub Pages
-1. Create a new public repository on GitHub (for example `scroll-spanish`).
-2. Upload every file in this folder to the root of the repo (Add file → Upload files).
-3. Go to Settings → Pages, set Source to "Deploy from a branch", branch `main`, folder `/ (root)`, and save.
-4. After a minute your app is at `https://YOUR-USERNAME.github.io/scroll-spanish/`.
+## Install
+Visit https://navjot-nangia.github.io/spanish_learn_app/ . On iPhone use Safari → Share → Add to Home Screen. The app is static and runs offline after the initial successful cache installation.
 
-## Install on your phone
-- iPhone (Safari): Share → Add to Home Screen.
-- Android (Chrome): menu → Install app.
+## Privacy
+Progress stays in browser localStorage. Speaking practice records and replays audio locally without uploading it. Audio playback uses Spanish system voices available locally on the device. No account, API or backend is required.
 
-## Updating
-After changing files, bump the `CACHE` name in `sw.js` (v1 → v2) so phones pick up the new version.
-
+## Deploy
+GitHub Pages: main, / (root). No build step. Bump the cache name in sw.js on updates.
