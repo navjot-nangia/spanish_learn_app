@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e8452c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Scroll Spanish">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Scroll Spanish</title>
+<meta name="claude:search" content="A full-screen vertical feed of conversational Spanish phrase cards you swipe through like short-video reels, as a replacement for social-media scrolling. Each bold colored card shows a Spanish phrase, tap to reveal the English, hear it spoken, and save favorites, with quick multiple-choice quiz cards mixed in. Topics include greetings, ordering food, getting around, small talk and making plans.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#111,#000)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);font:16px/1.5 Rubik,system-ui,sans-serif;overflow:hidden;color:#fff}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+header{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));background:linear-gradient(#0008,#0000);display:flex;flex-direction:column;gap:8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.01em}
+.stat{font-size:14px;font-weight:500;background:#0005;padding:4px 10px;border-radius:99px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:36px;padding:0 14px;border-radius:99px;background:#ffffff26;color:#fff;font-size:14px;font-weight:500;backdrop-filter:blur(6px)}
+.chips button[aria-pressed=true]{background:#fff;color:#111}
+#feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+#feed::-webkit-scrollbar{display:none}
+.card{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;display:flex;align-items:center;overflow:hidden;background:var(--c);color:var(--t)}
+.inner{width:100%;max-width:640px;margin:0 auto;padding:120px max(76px,env(safe-area-inset-right,0px) + 64px) calc(90px + env(safe-area-inset-bottom,0px)) max(22px,env(safe-area-inset-left,0px) + 16px)}
+.blob{position:absolute;border-radius:50%;background:var(--b);pointer-events:none}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;background:#0000001f;margin-bottom:18px}
+.es{font-size:clamp(34px,9vw,54px);line-height:1.05;font-weight:800;margin:0 0 10px;letter-spacing:-.02em}
+.pr{font-size:15px;opacity:.75;margin:0 0 22px}
+.reveal{display:block;width:100%;text-align:left;background:#0000001f;color:inherit;border-radius:16px;padding:14px 16px;min-height:56px;font-size:18px;font-weight:500}
+.reveal .hint{opacity:.8;font-size:15px}
+.note{margin:14px 0 0;font-size:15px;opacity:.9;max-width:34em}
+.dlg{margin-top:16px;display:grid;gap:6px;font-size:15px}
+.dlg p{margin:0;padding:8px 12px;border-radius:14px;background:#ffffff2b;width:fit-content;max-width:90%}
+.dlg p:nth-child(2){justify-self:end;background:#0000002b}
+.side{position:absolute;right:max(10px,env(safe-area-inset-right,0px));bottom:calc(110px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;z-index:2}
+.side button{width:52px;height:52px;border-radius:50%;background:#00000033;color:inherit;display:grid;place-items:center}
+.side button[aria-pressed=true]{background:#fff;color:#e8452c}
+.side svg{width:26px;height:26px}
+.side small{display:block;text-align:center;font-size:12px;margin-top:-10px;font-weight:500}
+.opts{display:grid;gap:10px;margin-top:18px}
+.opts button{min-height:56px;border-radius:16px;background:#ffffff2e;color:inherit;font-size:18px;font-weight:500;text-align:left;padding:10px 16px}
+.opts button.right{background:#1fbf75;color:#fff}
+.opts button.wrong{background:#111;color:#fff;opacity:.7}
+.qres{margin-top:14px;font-weight:700;min-height:1.5em}
+.end .es{font-size:clamp(30px,8vw,44px)}
+.end button{margin-top:18px;min-height:52px;padding:0 22px;border-radius:99px;background:#fff;color:#111;font-weight:700}
+.swipe{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-size:13px;opacity:.7}
+@media(prefers-reduced-motion:no-preference){.swipe{animation:bob 1.8s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}}
+</style>
+</head>
+<body>
+
+
+<header>
+  <div class="top"><span class="logo">Scroll Spanish</span><span class="stat" id="stat">0 learned</span></div>
+  <nav class="chips" id="chips" aria-label="Topics"></nav>
+</header>
+<main id="feed" aria-live="polite"></main>
+
+<script>
+{
+const P=[
+// [spanish, english, sounds like, topic, note, dialogue a, dialogue b]
+["¿Qué tal?","How's it going?","keh TAHL","Basics","The all-purpose casual greeting. Works with friends, shop staff, anyone.","¿Qué tal?","Bien, ¿y tú?"],
+["Mucho gusto","Nice to meet you","MOO-cho GOO-sto","Basics","Say it when you meet someone. They may answer “Igualmente” (likewise).","Soy Ana. Mucho gusto.","Igualmente."],
+["¿Cómo te llamas?","What's your name?","KOH-moh teh YAH-mahs","Basics","Literally “how do you call yourself?” Answer: “Me llamo…”","¿Cómo te llamas?","Me llamo Leo."],
+["Por favor","Please","por fah-BOR","Basics","Add it to the end of any request to sound polite."],
+["Muchas gracias","Thank you very much","MOO-chahs GRAH-syahs","Basics","The reply is usually “De nada” (you're welcome)."],
+["De nada","You're welcome","deh NAH-dah","Basics","Literally “of nothing”. Also common: “Con gusto”."],
+["Perdón","Sorry / Excuse me","pehr-DOHN","Basics","Use it to apologize or to get past someone in a crowd."],
+["No entiendo","I don't understand","noh en-TYEN-doh","Basics","Pair it with the next card and you'll survive any conversation."],
+["¿Puedes hablar más despacio?","Can you speak more slowly?","PWEH-des ah-BLAR mahs des-PAH-syoh","Basics","Probably the most useful sentence for a learner.","¿Puedes hablar más despacio?","¡Claro! Sin problema."],
+["¿Cómo se dice…?","How do you say…?","KOH-moh seh DEE-seh","Basics","Point at something or say the English word after it."],
+["Hasta luego","See you later","AHS-tah LWEH-goh","Basics","The default goodbye, even if you won't actually see them later."],
+["Nos vemos","See you","nohs BEH-mohs","Basics","Relaxed goodbye between friends."],
+["Un café con leche, por favor","A coffee with milk, please","oon kah-FEH kohn LEH-cheh","Café & food","Ordering is the easiest place to practice for real.","¿Qué te pongo?","Un café con leche, por favor."],
+["¿Me trae la cuenta?","Could you bring me the check?","meh TRAH-eh lah KWEN-tah","Café & food","In Spain and Latin America the check rarely comes until you ask."],
+["¿Qué me recomienda?","What do you recommend?","keh meh reh-koh-MYEN-dah","Café & food","Great way to start a conversation with a server."],
+["Para llevar","To go","PAH-rah yeh-BAR","Café & food","The opposite is “para tomar aquí” (to have here)."],
+["Tengo hambre","I'm hungry","TEN-goh AHM-breh","Café & food","Spanish says “I have hunger”, not “I am hungry”."],
+["Tengo sed","I'm thirsty","TEN-goh sed","Café & food","Same pattern: “I have thirst”."],
+["Está riquísimo","It's delicious","es-TAH ree-KEE-see-moh","Café & food","Compliment the food and you'll make a friend."],
+["Sin hielo, por favor","No ice, please","seen YEH-loh","Café & food","“Sin” means without. “Con” means with."],
+["Soy vegetariano / vegetariana","I'm vegetarian","soy beh-heh-tah-RYAH-noh","Café & food","Use -o if you're a man, -a if you're a woman."],
+["¿Dónde está el baño?","Where is the bathroom?","DOHN-deh es-TAH el BAH-nyoh","Getting around","“¿Dónde está…?” works for anything: el metro, el hotel, la playa."],
+["¿Está lejos?","Is it far?","es-TAH LEH-hohs","Getting around","The answer might be “Está cerca” (it's close)."],
+["A la derecha","To the right","ah lah deh-REH-chah","Getting around","Don't mix it up with “derecho” (straight ahead)."],
+["A la izquierda","To the left","ah lah ees-KYER-dah","Getting around","Tip: izquierda has a “z” like a zig to the left."],
+["Todo recto","Straight ahead","TOH-doh REK-toh","Getting around","In Latin America you'll also hear “derecho”."],
+["¿Cuánto cuesta?","How much does it cost?","KWAN-toh KWES-tah","Getting around","For several things: “¿Cuánto es todo?” (how much is everything?)","¿Cuánto cuesta?","Son diez euros."],
+["Un billete para Madrid","A ticket to Madrid","oon bee-YEH-teh","Getting around","In Mexico a ticket is “un boleto”."],
+["Estoy perdido / perdida","I'm lost","es-TOY pehr-DEE-doh","Getting around","People are usually happy to help. Start with “Perdón…”"],
+["¿De dónde eres?","Where are you from?","deh DOHN-deh EH-res","Small talk","Answer: “Soy de…” (I'm from…)","¿De dónde eres?","Soy de Chicago."],
+["¿A qué te dedicas?","What do you do (for work)?","ah keh teh deh-DEE-kahs","Small talk","Literally “what do you dedicate yourself to?”"],
+["Estoy aprendiendo español","I'm learning Spanish","es-TOY ah-pren-DYEN-doh es-pah-NYOL","Small talk","Say this early. People slow down and cheer you on."],
+["¿Qué haces el fin de semana?","What do you do on the weekend?","keh AH-ses el feen deh seh-MAH-nah","Small talk","Easy follow-up question for any chat."],
+["Me encanta","I love it","meh en-KAHN-tah","Small talk","For things, not people. “Me encanta esta canción” = I love this song."],
+["Me gusta mucho","I like it a lot","meh GOOS-tah MOO-choh","Small talk","“No me gusta” means I don't like it."],
+["¡Qué bien!","How great!","keh BYEN","Small talk","Your go-to reaction to good news."],
+["¡No me digas!","No way! / You don't say!","noh meh DEE-gahs","Small talk","Literally “don't tell me”. Pure surprise."],
+["Hace mucho calor","It's really hot","AH-seh MOO-choh kah-LOR","Small talk","Weather uses “hace”. Cold is “hace frío”."],
+["Estoy cansado / cansada","I'm tired","es-TOY kahn-SAH-doh","Feelings","Feelings use “estar”: estoy feliz, estoy nervioso."],
+["Estoy muy contento","I'm very happy","es-TOY mooy kohn-TEN-toh","Feelings","Use “contenta” if you're a woman."],
+["Tengo ganas de…","I feel like… / I'm in the mood for…","TEN-goh GAH-nahs deh","Feelings","“Tengo ganas de bailar” = I feel like dancing."],
+["No pasa nada","No worries / It's fine","noh PAH-sah NAH-dah","Feelings","Super common, very friendly. Literally “nothing happens”.","Perdón, llego tarde.","No pasa nada."],
+["Qué lástima","What a shame","keh LAHS-tee-mah","Feelings","Sympathy for small bad news."],
+["Estoy de acuerdo","I agree","es-TOY deh ah-KWER-doh","Feelings","Disagree: “No estoy de acuerdo”."],
+["¿Quedamos mañana?","Shall we meet tomorrow?","keh-DAH-mohs mah-NYAH-nah","Making plans","“Quedar” = to meet up (in Spain).","¿Quedamos mañana?","¡Vale! ¿A qué hora?"],
+["¿A qué hora?","At what time?","ah keh OH-rah","Making plans","Answer: “A las ocho” (at eight)."],
+["¿Te apetece un café?","Do you fancy a coffee?","teh ah-peh-TEH-seh","Making plans","In Latin America try “¿Se te antoja un café?”"],
+["¡Vale!","OK! / Sounds good!","BAH-leh","Making plans","Spain's favorite word. In Mexico you'll hear “¡Va!” or “Órale”."],
+["Claro que sí","Of course","KLAH-roh keh SEE","Making plans","An enthusiastic yes."],
+["No puedo, lo siento","I can't, sorry","noh PWEH-doh loh SYEN-toh","Making plans","“Lo siento” is a deeper sorry than “perdón”."],
+["Llego en cinco minutos","I'll be there in five minutes","YEH-goh en SEEN-koh mee-NOO-tohs","Making plans","Great for texting. Every friend group needs it."],
+["¿Te viene bien el sábado?","Does Saturday work for you?","teh BYEH-neh byen el SAH-bah-doh","Making plans","Days: lunes, martes, miércoles, jueves, viernes, sábado, domingo."]
+];
+const COLORS=[["#e8452c","#fff","#ff6a4d"],["#f5b700","#1a1300","#ffcd3c"],["#0b6e69","#fff","#138a84"],["#6b2d5c","#fff","#874077"],["#1f4fd1","#fff","#3a68ea"],["#ff8fab","#2a0612","#ffadc1"],["#16161a","#fff","#26262c"]];
+const TOPICS=["For you","Basics","Café & food","Getting around","Small talk","Feelings","Making plans","Saved"];
+const IC={
+ spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
+ heart:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>'
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let saved=new Set(load('ss-saved')),learned=new Set(load('ss-learned')),topic='For you';
+const feed=document.getElementById('feed'),chips=document.getElementById('chips'),stat=document.getElementById('stat');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const updStat=()=>stat.textContent=`${learned.size} of ${P.length} learned`;
+
+let voice=null;
+const pickVoice=()=>{try{const v=speechSynthesis.getVoices();voice=v.find(x=>/^es-(MX|US)/.test(x.lang))||v.find(x=>/^es/.test(x.lang))||null}catch(e){}};
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+const speak=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/ \/ .*/,''));u.lang=voice?voice.lang:'es-MX';if(voice)u.voice=voice;u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+
+function blobs(c){return`<span class="blob" style="--b:${c[2]};width:70vmin;height:70vmin;right:-24vmin;top:-18vmin"></span><span class="blob" style="--b:${c[2]};width:38vmin;height:38vmin;left:-14vmin;bottom:-10vmin;opacity:.6"></span>`}
+
+function phraseCard(i,n){
+ const p=P[i],c=COLORS[n%COLORS.length];
+ const d=p[5]?`<div class="dlg"><p>${esc(p[5])}</p><p>${esc(p[6])}</p></div>`:'';
+ return`<section class="card" style="--c:${c[0]};--t:${c[1]}" data-i="${i}">${blobs(c)}
+ <div class="inner"><span class="tag">${esc(p[3])}</span>
+ <h2 class="es">${esc(p[0])}</h2><p class="pr">Sounds like: ${esc(p[2])}</p>
+ <button class="reveal" data-act="rev" aria-expanded="false"><span class="hint">Tap to see the English</span></button>
+ <div class="more" hidden><p class="note">${esc(p[4])}</p>${d}</div></div>
+ <div class="side"><button data-act="spk" aria-label="Hear it">${IC.spk}</button><small>Hear</small>
+ <button data-act="sav" aria-label="Save" aria-pressed="${saved.has(i)}">${IC.heart}</button><small>Save</small>
+ <button data-act="lrn" aria-label="Mark as learned" aria-pressed="${learned.has(i)}">${IC.check}</button><small>Got it</small></div>
+ ${n===0?'<div class="swipe">Swipe up for the next one</div>':''}</section>`;
+}
+
+function quizCard(pool,n){
+ const ans=pool[Math.random()*pool.length|0];
+ const others=shuffle(P.map((_,i)=>i).filter(i=>i!==ans)).slice(0,2);
+ const opts=shuffle([ans,...others]);
+ const c=COLORS[n%COLORS.length];
+ return`<section class="card" style="--c:${c[0]};--t:${c[1]}" data-q="${ans}">${blobs(c)}
+ <div class="inner"><span class="tag">Quick check</span>
+ <h2 class="es" style="font-size:clamp(28px,7vw,42px)">How do you say “${esc(P[ans][1])}”?</h2>
+ <div class="opts">${opts.map(o=>`<button data-act="ans" data-o="${o}">${esc(P[o][0])}</button>`).join('')}</div>
+ <p class="qres" aria-live="polite"></p></div></section>`;
+}
+
+function render(){
+ let ids=P.map((_,i)=>i);
+ if(topic==='Saved')ids=ids.filter(i=>saved.has(i));
+ else if(topic!=='For you')ids=ids.filter(i=>P[i][3]===topic);
+ // unlearned first, shuffled
+ ids=topic==='Saved'?ids:[...shuffle(ids.filter(i=>!learned.has(i))),...shuffle(ids.filter(i=>learned.has(i)))];
+ if(!ids.length){feed.innerHTML=`<section class="card end" style="--c:#16161a;--t:#fff"><div class="inner"><h2 class="es">Nothing saved yet</h2><p class="note">Tap the heart on any phrase to keep it here for review.</p><button data-act="all">Back to the feed</button></div></section>`;return}
+ let h='',n=0;
+ ids.forEach((i,k)=>{h+=phraseCard(i,n++);if(k%5===4)h+=quizCard(ids.slice(Math.max(0,k-4),k+1),n++)});
+ h+=`<section class="card end" style="--c:#16161a;--t:#fff"><div class="inner"><span class="tag" style="background:#ffffff1f">All caught up</span><h2 class="es">¡Muy bien! You made it to the end.</h2><p class="note">That's a better use of a scroll than another reel. Go again in a new order, or practice the phrases you saved.</p><button data-act="again">Shuffle and go again</button></div></section>`;
+ feed.innerHTML=h;feed.scrollTop=0;
+}
+
+chips.innerHTML=TOPICS.map(t=>`<button id="t-${t.replace(/\W+/g,'')}" aria-pressed="${t===topic}">${esc(t)}</button>`).join('');
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;topic=b.textContent;chips.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+
+feed.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-act]');if(!b)return;
+ const card=b.closest('.card'),i=+card.dataset.i,a=b.dataset.act;
+ if(a==='rev'){const open=b.getAttribute('aria-expanded')==='true';if(!open){b.textContent=P[i][1];b.setAttribute('aria-expanded','true');card.querySelector('.more').hidden=false}}
+ else if(a==='spk')speak(P[i][0]);
+ else if(a==='sav'){saved.has(i)?saved.delete(i):saved.add(i);b.setAttribute('aria-pressed',saved.has(i));save('ss-saved',[...saved])}
+ else if(a==='lrn'){learned.has(i)?learned.delete(i):learned.add(i);b.setAttribute('aria-pressed',learned.has(i));save('ss-learned',[...learned]);updStat()}
+ else if(a==='ans'){const q=+card.dataset.q,o=+b.dataset.o,res=card.querySelector('.qres');if(card.dataset.done)return;card.dataset.done=1;
+  card.querySelectorAll('.opts button').forEach(x=>{if(+x.dataset.o===q)x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+  res.textContent=o===q?'¡Correcto! Nice one.':`Not quite. It's “${P[q][0]}”.`;speak(P[q][0])}
+ else if(a==='again')render();
+ else if(a==='all'){topic='For you';chips.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.textContent===topic));render()}
+});
+
+document.addEventListener('keydown',e=>{
+ if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();
+ const h=feed.clientHeight,idx=Math.round(feed.scrollTop/h)+(e.key==='ArrowDown'?1:-1);
+ const t=feed.children[Math.max(0,Math.min(idx,feed.children.length-1))];if(t)t.scrollIntoView({behavior:'smooth'});
+});
+
+updStat();render();
+}
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
+

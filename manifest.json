@@ -1,0 +1,14 @@
+{
+  "name": "Scroll Spanish",
+  "short_name": "Spanish",
+  "description": "Swipe through conversational Spanish instead of social media.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e8452c",
+  "theme_color": "#e8452c",
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}
