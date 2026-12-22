@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#fcf6e9">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Scroll Spanish">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="app.css?v=3">
+<link rel="stylesheet" href="app.css?v=5">
 <title>Scroll Spanish</title>
 </head>
 <body>
@@ -16,6 +16,15 @@
 <main id="topics" class="topics-screen" hidden>
   <div class="topic-content">
     <h1>What do you want<br>to practice today?</h1>
+    <section id="quick-start" class="quick-start" aria-labelledby="quick-start-title" hidden>
+      <h2 id="quick-start-title">How to practice</h2>
+      <ol>
+        <li>Pick a topic.</li>
+        <li>Tap the Spanish words to see the English.</li>
+        <li>Tap the speaker to hear the Spanish.</li>
+        <li>Swipe up for the next card.</li>
+      </ol>
+    </section>
     <div id="topic-list" class="topic-list" aria-label="Practice topics"></div>
   </div>
 </main>
@@ -24,6 +33,6 @@
   <div id="cards" class="cards" tabindex="0" aria-label="Swipe up for the next flashcard"></div>
 </main>
 <div id="notice" class="notice" role="status" aria-live="polite"></div>
-<script src="phrases.js"></script><script src="app.js?v=4"></script>
+<script src="phrases.js"></script><script src="app.js?v=5"></script>
 </body>
 </html>

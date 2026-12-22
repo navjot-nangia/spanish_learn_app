@@ -1,5 +1,8 @@
 'use strict';
 const $=s=>document.querySelector(s),topicScreen=$('#topics'),lesson=$('#lesson'),cards=$('#cards'),list=$('#topic-list'),welcome=$('#welcome');
+const quickStart=$('#quick-start'),quickStartKey='scroll-spanish.quick-start-seen';
+if(quickStart){quickStart.hidden=false;try{quickStart.hidden=localStorage.getItem(quickStartKey)==='1'}catch{}}
+function finishQuickStart(){if(!quickStart||quickStart.hidden)return;quickStart.hidden=true;try{localStorage.setItem(quickStartKey,'1')}catch{}}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TOPICS=['For you',...new Set(P.map(p=>p[3]))];
 const topicArt={'For you':0,'Basics':1,'Café & food':12,'Getting around':28,'Small talk':29,'Feelings':38,'Making plans':44,'Agriculture & work':52,'Shopping':62,'Home & routine':60,'Travel':61};
@@ -15,7 +18,7 @@ function showTopics(){if('speechSynthesis'in window)speechSynthesis.cancel();les
 function makeOrder(){let ids=P.map((_,i)=>i).filter(i=>selected==='For you'||P[i][3]===selected);return [...shuffle(ids.filter(i=>i<52)),...shuffle(ids.filter(i=>i>=52))]}
 function card(i){return '<section class="flashcard" data-i="'+i+'"><div class="card-inner"><div class="phrase-row"><button class="listen" data-act="listen" aria-label="Listen to Spanish">'+speaker+'</button><button class="flip" data-act="flip" aria-label="Spanish: '+esc(P[i][0])+'. Tap to switch to English" aria-pressed="false"><span>'+esc(P[i][0])+'</span></button><span aria-hidden="true"></span></div><div class="scene" style="'+artStyle(artIndex(i))+'" aria-hidden="true"></div></div></section>'}
 function appendBatch(){if(cursor>=order.length){order=makeOrder();cursor=0}if(!order.length)return;let next=order.slice(cursor,cursor+16);cursor+=next.length;cards.insertAdjacentHTML('beforeend',next.map(card).join(''))}
-function openTopic(t){selected=t;topicScreen.hidden=true;lesson.hidden=false;cards.innerHTML='';cards.scrollTop=0;order=makeOrder();cursor=0;appendBatch();if(cards.children.length<4)appendBatch();cards.scrollTop=0}
+function openTopic(t){finishQuickStart();selected=t;topicScreen.hidden=true;lesson.hidden=false;cards.innerHTML='';cards.scrollTop=0;order=makeOrder();cursor=0;appendBatch();if(cards.children.length<4)appendBatch();cards.scrollTop=0}
 function flip(c){let b=c.querySelector('.flip'),i=Number(c.dataset.i),english=b.getAttribute('aria-pressed')==='true',span=b.querySelector('span'),prior=flips.get(b);if(prior)clearTimeout(prior);b.classList.add('turning');const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;flips.set(b,setTimeout(()=>{let next=!english;span.textContent=P[i][next?1:0];b.setAttribute('aria-pressed',String(next));b.setAttribute('aria-label',(next?'English: ':'Spanish: ')+span.textContent+'. Tap to switch to '+(next?'Spanish':'English'));b.classList.toggle('is-English',next);b.classList.remove('turning');flips.delete(b)},reduce?0:125))}
 list.innerHTML=TOPICS.map(t=>'<button class="topic-option" data-topic="'+esc(t)+'"><span class="topic-scene" style="'+artStyle(topicArt[t]??0)+'" aria-hidden="true"></span><strong>'+esc(t)+'</strong>'+arrow+'</button>').join('');
 list.addEventListener('click',e=>{const b=e.target.closest('[data-topic]');if(b)openTopic(b.dataset.topic)});
