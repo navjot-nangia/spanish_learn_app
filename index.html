@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#fcf6e9">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Scroll Spanish">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="app.css?v=5">
+<link rel="stylesheet" href="app.css?v=6">
 <title>Scroll Spanish</title>
 </head>
 <body>
@@ -22,7 +22,8 @@
         <li>Pick a topic.</li>
         <li>Tap the Spanish words to see the English.</li>
         <li>Tap the speaker to hear the Spanish.</li>
-        <li>Swipe up for the next card.</li>
+        <li>Swipe right if you knew it, left if you are still learning.</li>
+        <li>Swipe up to skip to the next card.</li>
       </ol>
     </section>
     <div id="topic-list" class="topic-list" aria-label="Practice topics"></div>
@@ -30,9 +31,9 @@
 </main>
 <main id="lesson" class="lesson" hidden aria-label="Spanish flashcards">
   <button id="back" class="back" aria-label="Choose another topic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button>
-  <div id="cards" class="cards" tabindex="0" aria-label="Swipe up for the next flashcard"></div>
+  <div id="cards" class="cards" tabindex="0" aria-label="Swipe right if you knew it, left to review, or up for the next flashcard"></div>
 </main>
 <div id="notice" class="notice" role="status" aria-live="polite"></div>
-<script src="phrases.js"></script><script src="app.js?v=5"></script>
+<script src="phrases.js"></script><script src="app.js?v=6"></script>
 </body>
 </html>

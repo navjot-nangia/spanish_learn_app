@@ -9,3 +9,17 @@
 @media(min-width:650px){.topic-content{max-width:490px}.scene{width:min(100%,420px,calc(100dvh * .49))}.card-inner{max-width:570px}.back{left:max(24px,calc(50% - 300px))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 .quick-start{margin:-8px 0 20px;padding:14px 16px;background:var(--paper);border:1px solid var(--line);border-radius:16px}.quick-start h2{margin:0 0 7px;font-size:16px;line-height:1.2}.quick-start ol{margin:0;padding-left:19px;font-size:14px;line-height:1.5}.quick-start li+li{margin-top:2px}
+/* Compact rating controls; horizontal gestures leave native vertical scrolling intact. */
+.flashcard{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.flashcard .card-inner{gap:clamp(16px,3vh,28px);transform:translate(var(--drag-x,0px),-1.5vh) rotate(var(--drag-angle,0deg));transition:transform .18s ease,opacity .18s ease}
+.flashcard.dragging .card-inner{transition:none}
+.flashcard.rated .card-inner{opacity:0}
+.rating-actions{display:flex;align-items:center;justify-content:center;gap:12px;width:100%}
+.rate{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border:1px solid var(--line);padding:8px 13px;border-radius:25px;background:var(--paper);font-size:14px;font-weight:650;white-space:nowrap;touch-action:pan-y}
+.rate span{font-size:18px;line-height:1}.rate.review{color:#965139}.rate.known{color:var(--green)}
+.rate.review[aria-pressed="true"]{background:#f4e2d6;border-color:#bd795c}.rate.known[aria-pressed="true"]{background:#e0ebdf;border-color:#72917b}
+.rate:active{transform:scale(.96)}
+.swipe-feedback{position:absolute;top:calc(env(safe-area-inset-top,0px) + 60px);left:50%;transform:translateX(-50%);border-radius:28px;padding:10px 18px;opacity:0;pointer-events:none;font-weight:750;white-space:nowrap}
+.dragging[data-direction="known"] .swipe-feedback{opacity:1;background:#e0ebdf;color:#28513d}.dragging[data-direction="known"] .swipe-feedback::after{content:"✓ I knew it"}
+.dragging[data-direction="review"] .swipe-feedback{opacity:1;background:#f4e2d6;color:#8b492f}.dragging[data-direction="review"] .swipe-feedback::after{content:"↶ Still learning"}
+@media(max-height:680px){.flashcard .card-inner{gap:10px;transform:translateX(var(--drag-x,0px)) rotate(var(--drag-angle,0deg))}.flashcard .scene{width:min(100%,330px,calc(100dvh * .39))}}
