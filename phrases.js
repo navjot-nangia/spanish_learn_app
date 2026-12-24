@@ -111,3 +111,83 @@ P.push(
 ["Dudo que encontremos un taxi a esta hora.","I doubt we'll find a taxi at this hour.","","Getting around","Dudar que takes the subjunctive.",null,null,"Advanced"],
 ["De haberlo sabido, no habría comprado esto.","Had I known, I wouldn't have bought this.","","Shopping","De haber plus participle expresses a past condition.",null,null,"Advanced"]
 );
+
+// Longer, naturally phrased conversations for the Hard level.
+const hardSentences = {
+"Basics":[
+["Aunque todavía estoy aprendiendo español, intento hablar un poco con mis compañeros todos los días.","Although I'm still learning Spanish, I try to speak a little with my coworkers every day."],
+["¿Podrías repetir lo que acabas de decir un poco más despacio para que pueda entenderte mejor?","Could you repeat what you just said a little more slowly so I can understand you better?"],
+["Si no recuerdo una palabra, trato de explicarla de otra manera en lugar de traducirla directamente.","If I can't remember a word, I try to explain it another way instead of translating it directly."],
+["Me gustaría que me corrigieras cada vez que cometa un error al hablar contigo en español.","I'd like you to correct me whenever I make a mistake while speaking Spanish with you."],
+["Cuando empecé a estudiar español, me daba vergüenza hablar porque pensaba que todos notarían mis errores.","When I started studying Spanish, I was embarrassed to speak because I thought everyone would notice my mistakes."]
+],
+"Café & food":[
+["¿Me podría recomendar un plato que no lleve carne y que tampoco sea demasiado picante?","Could you recommend a dish that doesn't contain meat and isn't too spicy either?"],
+["Si no tienen leche de avena, prefiero tomar el café solo en lugar de con leche normal.","If you don't have oat milk, I'd rather drink my coffee black than with regular milk."],
+["Nos gustaría pedir algo para compartir mientras esperamos a que lleguen los demás a la mesa.","We'd like to order something to share while we wait for the others to arrive at the table."],
+["El plato estaba delicioso, pero me habría gustado que lo sirvieran con un poco más de arroz.","The dish was delicious, but I would have liked it served with a little more rice."],
+["Antes de pedir, quisiera saber si es posible preparar esta sopa sin caldo de pollo.","Before ordering, I'd like to know whether it's possible to make this soup without chicken broth."]
+],
+"Getting around":[
+["¿Sabes si hay alguna manera de llegar al centro sin tener que cambiar de autobús dos veces?","Do you know whether there's a way to get downtown without having to change buses twice?"],
+["Si seguimos por esta calle hasta el semáforo, podremos llegar a la estación en unos diez minutos.","If we follow this street to the traffic light, we can get to the station in about ten minutes."],
+["Me perdí porque el mapa indicaba una ruta distinta de la que me recomendaste ayer.","I got lost because the map showed a different route from the one you recommended yesterday."],
+["Aunque el camino por el parque sea un poco más largo, prefiero caminar por allí.","Even if the path through the park is a little longer, I'd rather walk that way."],
+["¿Podría avisarme cuando lleguemos a la parada que queda justo enfrente del museo de arte?","Could you let me know when we reach the stop right across from the art museum?"]
+],
+"Small talk":[
+["Últimamente he estado buscando lugares nuevos para caminar los fines de semana y pasar tiempo al aire libre.","Lately I've been looking for new places to hike on weekends and spend time outdoors."],
+["Si tuvieras la oportunidad de vivir en cualquier país durante un año, ¿cuál elegirías y por qué?","If you had the chance to live in any country for a year, which would you choose and why?"],
+["Hace mucho que no nos vemos; me encantaría saber cómo te ha ido desde la última vez.","It's been a long time since we saw each other; I'd love to know how you've been since then."],
+["Lo que más me gusta de viajar es conocer gente que tiene una manera diferente de ver la vida.","What I like most about traveling is meeting people who have a different way of looking at life."],
+["No sabía que también te interesaba la fotografía; deberíamos salir juntos a tomar algunas fotos algún día.","I didn't know you were interested in photography too; we should go out and take some photos together someday."]
+],
+"Feelings":[
+["Me siento mucho más tranquilo desde que decidí organizar mis tareas y dejar de preocuparme por todo a la vez.","I feel much calmer since I decided to organize my tasks and stop worrying about everything at once."],
+["Aunque me hace ilusión empezar este proyecto, también me preocupa no tener suficiente tiempo para terminarlo.","Although I'm excited to start this project, I'm also worried I won't have enough time to finish it."],
+["Te agradezco que hayas estado a mi lado cuando las cosas no salieron como esperaba.","I appreciate that you were by my side when things didn't turn out as I expected."],
+["A veces me cuesta expresar lo que siento, sobre todo cuando no sé qué espera la otra persona.","Sometimes I find it hard to express how I feel, especially when I don't know what the other person expects."],
+["Me habría sentido mejor si hubiera hablado contigo antes de tomar una decisión tan importante.","I would have felt better if I'd talked with you before making such an important decision."]
+],
+"Making plans":[
+["Si terminamos el trabajo antes de las cinco, podríamos reunirnos para cenar y luego ir al cine.","If we finish work before five, we could meet for dinner and then go to the movies."],
+["Avísame con un par de días de anticipación para que pueda organizar mi horario y acompañarte.","Let me know a couple of days in advance so I can arrange my schedule and go with you."],
+["Habíamos pensado salir temprano, pero tendremos que cambiar los planes si sigue lloviendo mañana por la mañana.","We had planned to leave early, but we'll need to change our plans if it keeps raining tomorrow morning."],
+["Me gustaría reservar las entradas cuanto antes, porque es posible que se agoten durante el fin de semana.","I'd like to book the tickets as soon as possible because they might sell out over the weekend."],
+["En cuanto sepa a qué hora termina la reunión, te mandaré un mensaje para confirmar nuestros planes.","As soon as I know what time the meeting ends, I'll send you a message to confirm our plans."]
+],
+"Agriculture & work":[
+["Antes de empezar a tomar fotografías, necesitamos asegurarnos de que todas las parcelas estén correctamente identificadas.","Before we start taking photographs, we need to make sure all the plots are correctly identified."],
+["Si la humedad del suelo sigue disminuyendo, tendremos que revisar el sistema de riego antes de la próxima evaluación.","If the soil moisture keeps decreasing, we'll need to check the irrigation system before the next assessment."],
+["Aunque las plantas parecen similares en las fotografías, el modelo debe aprender a distinguir las malezas del cultivo.","Although the plants look similar in the photographs, the model needs to learn to distinguish weeds from the crop."],
+["¿Podrías guardar los datos de cada parcela por separado para que podamos comparar los resultados más adelante?","Could you save the data for each plot separately so we can compare the results later?"],
+["Habría sido más fácil detectar las diferencias entre los tratamientos si hubiéramos tomado las imágenes a la misma hora.","It would have been easier to detect differences between the treatments if we had taken the images at the same time."]
+],
+"Shopping":[
+["¿Sería posible cambiar esta camisa por una talla más grande sin tener que devolverla primero?","Would it be possible to exchange this shirt for a larger size without having to return it first?"],
+["Estoy buscando una mochila que sea lo suficientemente cómoda para llevarla durante varias horas seguidas.","I'm looking for a backpack that's comfortable enough to carry for several hours at a time."],
+["Si hubiera sabido que iban a ofrecer un descuento hoy, habría esperado un poco más para comprarlo.","If I'd known they were going to offer a discount today, I would have waited a little longer to buy it."],
+["Antes de decidirme, quisiera comparar el precio de este producto con el de otras marcas similares.","Before deciding, I'd like to compare the price of this product with similar brands."],
+["Me gustaría saber si el precio que aparece en la etiqueta incluye los impuestos o si se cobran aparte.","I'd like to know whether the price on the label includes taxes or whether they're charged separately."]
+],
+"Home & routine":[
+["Cuando llego a casa después del trabajo, suelo preparar la cena mientras escucho música o un pódcast.","When I get home after work, I usually make dinner while listening to music or a podcast."],
+["Si dejamos todo preparado la noche anterior, tendremos más tiempo para desayunar tranquilamente por la mañana.","If we get everything ready the night before, we'll have more time to enjoy breakfast in the morning."],
+["Me gustaría acostumbrarme a hacer ejercicio temprano para poder aprovechar mejor el resto del día.","I'd like to get into the habit of exercising early so I can make better use of the rest of the day."],
+["Mientras tú haces la compra, yo puedo limpiar la cocina y sacar al perro a pasear.","While you go grocery shopping, I can clean the kitchen and take the dog for a walk."],
+["Aunque normalmente tengo poco tiempo entre semana, intento leer unas páginas antes de acostarme cada noche.","Although I usually have little time during the week, I try to read a few pages before bed each night."]
+],
+"Travel":[
+["¿Podría decirme si todavía tenemos tiempo suficiente para recoger las maletas antes de que salga el siguiente vuelo?","Could you tell me whether we still have enough time to collect our bags before the next flight leaves?"],
+["Habíamos reservado una habitación con vistas al mar, pero parece que nos han asignado otra por error.","We had booked a room with an ocean view, but it looks like we've been assigned a different one by mistake."],
+["Si el vuelo se retrasa otra vez, tendremos que buscar un hotel cerca del aeropuerto para pasar la noche.","If the flight is delayed again, we'll need to find a hotel near the airport to spend the night."],
+["Preferiría visitar los lugares menos turísticos para conocer mejor la cultura y la vida cotidiana de la ciudad.","I'd rather visit less touristy places to get to know the city's culture and everyday life better."],
+["¿Nos podría recomendar alguna excursión que incluya transporte y que no requiera reservar con demasiada anticipación?","Could you recommend an excursion that includes transportation and doesn't require booking too far in advance?"]
+]
+};
+for(const [topic,entries] of Object.entries(hardSentences))for(const [es,en] of entries)P.push([es,en,'',topic,'',null,null,'Advanced']);
+const extraMedium = {
+"Shopping":[["¿Puedo pagar con tarjeta de crédito?","Can I pay by credit card?"],["¿Tiene esta camisa en otro color?","Do you have this shirt in another color?"],["Me gustaría probarme estos zapatos primero.","I'd like to try these shoes on first."],["¿Dónde puedo encontrar una talla más pequeña?","Where can I find a smaller size?"]],
+"Basics":[["Estoy aprendiendo español poco a poco.","I'm learning Spanish little by little."],["¿Puedes escribir esa palabra para mí?","Can you write that word down for me?"],["No entendí la última parte de la conversación.","I didn't understand the last part of the conversation."]]
+};
+for(const [topic,entries] of Object.entries(extraMedium))for(const [es,en] of entries)P.push([es,en,'',topic,'',null,null,'Intermediate']);

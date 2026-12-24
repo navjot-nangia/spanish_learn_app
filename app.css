@@ -23,3 +23,14 @@
 .dragging[data-direction="known"] .swipe-feedback{opacity:1;background:#e0ebdf;color:#28513d}.dragging[data-direction="known"] .swipe-feedback::after{content:"✓ I knew it"}
 .dragging[data-direction="review"] .swipe-feedback{opacity:1;background:#f4e2d6;color:#8b492f}.dragging[data-direction="review"] .swipe-feedback::after{content:"↶ Still learning"}
 @media(max-height:680px){.flashcard .card-inner{gap:10px;transform:translateX(var(--drag-x,0px)) rotate(var(--drag-angle,0deg))}.flashcard .scene{width:min(100%,330px,calc(100dvh * .39))}}
+/* Single-card practice: only horizontal rating gestures advance. */
+.cards{overflow:hidden;scroll-snap-type:none;touch-action:none;overscroll-behavior:none}
+.flashcard{height:100%;scroll-snap-align:none;touch-action:none}
+.flashcard button{touch-action:none}
+.levels{display:flex;gap:5px;padding:5px;border:1px solid var(--line);border-radius:18px;background:#f1e8d8;margin:0 0 22px}
+.levels button{flex:1;min-height:44px;border-radius:13px;font-size:15px;font-weight:700;color:#77695c;padding:8px 4px}
+.levels button[aria-pressed="true"]{background:var(--green);color:white;box-shadow:0 2px 6px #38664f22}
+.flashcard .flip{font-size:clamp(24px,6.8vw,43px)}
+.flashcard[data-long="true"] .flip{font-size:clamp(20px,5.1vw,32px);line-height:1.2;letter-spacing:-.025em}
+.flashcard[data-long="true"] .scene{width:min(100%,360px,calc(100dvh * .38))}
+@media(max-height:680px){.flashcard[data-long="true"] .flip{font-size:clamp(17px,4.6vw,26px)}.flashcard[data-long="true"] .scene{width:min(100%,270px,calc(100dvh * .3))}}
