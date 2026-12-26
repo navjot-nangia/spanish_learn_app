@@ -6,3 +6,5 @@ Visit https://navjot-nangia.github.io/spanish_learn_app/ â€” on iPhone, Safari â
 Hosted with GitHub Pages, main / root. No build step.
 
 Version 9: 250 ms nonblocking card fade; up to 50 distinct cards per round, more bilingual practice phrases across every topic and difficulty, and persistent learned ratings. Short final rounds use only remaining cards.
+
+Version 10: slower 450 ms card transition, still nonblocking.
