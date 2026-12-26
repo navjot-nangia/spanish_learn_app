@@ -1,5 +1,5 @@
-const CACHE='scroll-spanish-v8-no-repeats';
-const FILES=['./','index.html','manifest.json','icon.svg','app.css?v=8','app.js?v=8','phrases.js?v=8','atlas1.webp','atlas2.webp','atlas3.webp','atlas4.webp','icon-192.png','icon-512.png'];
+const CACHE='scroll-spanish-v9-fade-50';
+const FILES=['./','index.html','manifest.json','icon.svg','app.css?v=9','app.js?v=9','phrases.js?v=9','atlas1.webp','atlas2.webp','atlas3.webp','atlas4.webp','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(p=>new Request(p,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('scroll-spanish-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;

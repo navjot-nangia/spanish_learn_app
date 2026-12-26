@@ -13,7 +13,8 @@ let knowledge=Object.create(null);
 try{Object.assign(knowledge,JSON.parse(localStorage.getItem(knowledgeKey)||'{}'))}catch{}
 const phraseKey=i=>JSON.stringify([P[i][0],P[i][1]]);
 // Match repeated Spanish phrases even when their English translation or punctuation differs.
-const canonicalKey=i=>P[i][0].normalize('NFC').toLocaleLowerCase('es').replace(/[\p{P}\p{S}]+/gu,' ').replace(/\s+/g,' ').trim();
+const canonicalKeys=P.map(p=>p[0].normalize('NFC').toLocaleLowerCase('es').replace(/[\p{P}\p{S}]+/gu,' ').replace(/\s+/g,' ').trim());
+const canonicalKey=i=>canonicalKeys[i];
 const canonicalRatings=new Map();
 for(let i=0;i<P.length;i++){
   const key=canonicalKey(i),value=knowledge[phraseKey(i)];
@@ -22,19 +23,23 @@ for(let i=0;i<P.length;i++){
 const rating=i=>canonicalRatings.get(canonicalKey(i));
 let selected='For you',level='Easy',order=[],cursor=0,noticeTimer,flips=new WeakMap(),gesture=null,suppressClickUntil=0,roundStartKnown=0,completionNext=null;
 const LEVELS=['Easy','Medium','Hard'];
+const ROUND_SIZE=50;
 function difficulty(p){
   const n=(p[0].match(/[\p{L}\p{N}]+/gu)||[]).length;
   return n>=10?'Hard':n<=4&&p[7]!=='Advanced'?'Easy':'Medium';
 }
 try{const l=localStorage.getItem('scroll-spanish.level');if(LEVELS.includes(l))level=l}catch{}
+const matchingCache=new Map();
 const matching=(topic,l)=>{
+  const cacheKey=topic+'|'+l;if(matchingCache.has(cacheKey))return matchingCache.get(cacheKey);
   const seen=new Set();
-  return P.map((_,i)=>i).filter(i=>{
+  const result=P.map((_,i)=>i).filter(i=>{
     if((topic!=='For you'&&P[i][3]!==topic)||difficulty(P[i])!==l)return false;
     const key=canonicalKey(i);
     if(seen.has(key))return false;
     seen.add(key);return true;
   });
+  matchingCache.set(cacheKey,result);return result;
 };
 const remaining=(topic,l)=>matching(topic,l).filter(i=>rating(i)!=='known');
 function progress(topic=selected,l=level){
@@ -68,12 +73,15 @@ function showTopics(){
 }
 function makeOrder(){
   const ids=remaining(selected,level);
-  // The whole round contains each unlearned phrase exactly once. Review comes after new material.
-  return [...shuffle(ids.filter(i=>!rating(i)&&i<52)),...shuffle(ids.filter(i=>!rating(i)&&i>=52)),...shuffle(ids.filter(i=>rating(i)==='review'))];
+  // Fifty distinct cards per round, with review cards mixed back only in a later round.
+  const fresh=[...shuffle(ids.filter(i=>!rating(i)&&i<52)),...shuffle(ids.filter(i=>!rating(i)&&i>=52))];
+  const review=shuffle(ids.filter(i=>rating(i)==='review'));
+  const reviewCount=Math.min(review.length,Math.max(10,ROUND_SIZE-fresh.length),ROUND_SIZE);
+  return [...fresh.slice(0,ROUND_SIZE-reviewCount),...review.slice(0,reviewCount)];
 }
 function updateProgress(){
   const p=progress(),label=$('#lesson-progress');
-  if(label){label.textContent=selected+' · '+p.known+'/'+p.total+' learned';label.hidden=false;}
+  if(label){label.textContent=selected+' · '+Math.min(cursor,order.length)+'/'+order.length+' · '+p.known+' learned';label.hidden=false;}
 }
 function beginRound(){
   clearGesture();order=makeOrder();cursor=0;roundStartKnown=progress().known;completionNext=null;renderNext();
@@ -83,8 +91,8 @@ function renderCompletion(){
   const p=progress(),gained=p.known-roundStartKnown,complete=p.left===0;
   completionNext=complete?nextChoice():null;
   const title=complete?'Done!':'Round complete!';
-  const message=complete?(p.total?'You have learned all '+p.total+' phrases in this topic.':'There are no phrases in this selection.'):'You learned '+gained+' new '+(gained===1?'phrase':'phrases')+'. '+p.left+' left to practice.';
-  const primary=complete?(completionNext?'<button class="completion-primary" data-act="next-topic">Continue to '+esc(completionNext.level!==level?completionNext.level:completionNext.topic)+' →</button>':'<p class="all-done">All available phrases are learned!</p>'):'<button class="completion-primary" data-act="review-round">Practice '+p.left+' remaining '+(p.left===1?'phrase':'phrases')+' →</button>';
+  const message=complete?(p.total?'You have learned all '+p.total+' phrases in this topic.':'There are no phrases in this selection.'):'You practiced '+order.length+' '+(order.length===1?'phrase':'phrases')+' and learned '+gained+'. '+p.left+' left to practice.';
+  const primary=complete?(completionNext?'<button class="completion-primary" data-act="next-topic">Continue to '+esc(completionNext.level!==level?completionNext.level:completionNext.topic)+' →</button>':'<p class="all-done">All available phrases are learned!</p>'):'<button class="completion-primary" data-act="review-round">Start next '+Math.min(ROUND_SIZE,p.left)+'-phrase round →</button>';
   cards.innerHTML='<section class="completion" aria-labelledby="completion-title"><div class="completion-inner"><div class="completion-icon" aria-hidden="true">'+(complete?'✓':'↶')+'</div><p class="completion-kicker">'+esc(selected)+' · '+esc(level)+'</p><h2 id="completion-title">'+title+'</h2><p>'+esc(message)+'</p><div class="completion-progress"><div style="width:'+(p.total?Math.round(p.known/p.total*100):100)+'%"></div></div><p class="completion-count">'+p.known+' / '+p.total+' learned</p>'+primary+'<button class="completion-secondary" data-act="choose-topic">Choose another topic</button></div></section>';
   updateProgress();
 }
@@ -94,7 +102,7 @@ function renderNext(){
   while(cursor<order.length&&rating(order[cursor])==='known')cursor++;
   if(cursor>=order.length){renderCompletion();return}
   if('speechSynthesis'in window)speechSynthesis.cancel();
-  cards.innerHTML=card(order[cursor++]);
+  cards.innerHTML=card(order[cursor++]);updateProgress();
 }
 function openTopic(t){clearGesture();finishQuickStart();selected=t;topicScreen.hidden=true;lesson.hidden=false;beginRound()}
 function flip(c){let b=c.querySelector('.flip'),i=Number(c.dataset.i),english=b.getAttribute('aria-pressed')==='true',span=b.querySelector('span'),prior=flips.get(b);if(prior)clearTimeout(prior);b.classList.add('turning');const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;flips.set(b,setTimeout(()=>{let next=!english;span.textContent=P[i][next?1:0];b.setAttribute('aria-pressed',String(next));b.setAttribute('aria-label',(next?'English: ':'Spanish: ')+span.textContent+'. Tap to switch to '+(next?'Spanish':'English'));b.classList.toggle('is-English',next);b.classList.remove('turning');flips.delete(b)},reduce?0:125))}
@@ -108,7 +116,7 @@ function rate(c,value){
   canonicalRatings.set(canonical,value);
   let saved=true;
   try{localStorage.setItem(knowledgeKey,JSON.stringify(knowledge))}catch{saved=false}
-  // Never reinsert a card in this round, and don't wait for an exit animation.
+  // Immediately render the next card; its CSS fade never locks input.
   renderNext();
   if(cards.firstElementChild?.classList.contains('flashcard')||!saved){
     notify((value==='known'?'✓ I knew it':'↶ Review after this round')+(saved?'':' · not saved on this device'),saved?650:2500);
