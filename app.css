@@ -34,3 +34,22 @@
 .flashcard[data-long="true"] .flip{font-size:clamp(20px,5.1vw,32px);line-height:1.2;letter-spacing:-.025em}
 .flashcard[data-long="true"] .scene{width:min(100%,360px,calc(100dvh * .38))}
 @media(max-height:680px){.flashcard[data-long="true"] .flip{font-size:clamp(17px,4.6vw,26px)}.flashcard[data-long="true"] .scene{width:min(100%,270px,calc(100dvh * .3))}}
+
+/* Fast, one-swipe practice: no exit animation or dead time between cards. */
+.lesson{animation:none}
+.flashcard .card-inner{transition:transform .08s ease}
+.flashcard.dragging .card-inner{transition:none}
+.flashcard.rated .card-inner{opacity:1}
+.lesson-progress{position:absolute;top:calc(env(safe-area-inset-top,0px) + 23px);left:50%;transform:translateX(-50%);margin:0;z-index:3;max-width:calc(100% - 120px);white-space:nowrap;text-overflow:ellipsis;overflow:hidden;pointer-events:none;color:var(--muted);font-size:12px;font-weight:700}
+.topic-option .topic-label{min-width:0;flex:1;display:grid;gap:3px}.topic-label strong{display:block;flex:none}.topic-label small{display:block;font-size:11px;font-weight:600;opacity:.72}
+.completion{display:grid;place-items:center;height:100%;padding:calc(env(safe-area-inset-top,0px) + 66px) 25px calc(env(safe-area-inset-bottom,0px) + 24px);text-align:center;overflow-y:auto;touch-action:pan-y}
+.completion-inner{width:min(100%,390px);display:grid;justify-items:center;gap:15px}
+.completion-icon{display:grid;place-items:center;width:76px;height:76px;font-size:42px;color:var(--green);background:#e0ebdf;border-radius:50%;font-weight:750}
+.completion-kicker{font-size:12px;color:var(--muted);margin:0;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.completion h2{font-size:clamp(36px,9vw,48px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.055em}
+.completion p:not(.completion-kicker){margin:0;line-height:1.45;color:#73685b}
+.completion-progress{height:9px;width:100%;border-radius:99px;background:#eadfcf;overflow:hidden;margin-top:5px}.completion-progress>div{height:100%;background:var(--green);border-radius:99px}
+.completion-count{font-size:13px;font-weight:700}
+.completion button{min-height:48px;width:100%;border-radius:18px;font-size:16px;font-weight:740;padding:12px 18px;touch-action:manipulation}
+.completion-primary{background:var(--green);color:#fff}.completion-secondary{border:1px solid var(--line);background:var(--paper);color:var(--green)}
+.completion .all-done{font-weight:700;color:var(--green)}

@@ -12,111 +12,166 @@ const knowledgeKey='scroll-spanish.knowledge-v1';
 let knowledge=Object.create(null);
 try{Object.assign(knowledge,JSON.parse(localStorage.getItem(knowledgeKey)||'{}'))}catch{}
 const phraseKey=i=>JSON.stringify([P[i][0],P[i][1]]);
-const rating=i=>knowledge[phraseKey(i)];
-let selected='For you',level='Easy',order=[],cursor=0,noticeTimer,flips=new WeakMap(),gesture=null,suppressClickUntil=0;
+// Match repeated Spanish phrases even when their English translation or punctuation differs.
+const canonicalKey=i=>P[i][0].normalize('NFC').toLocaleLowerCase('es').replace(/[\p{P}\p{S}]+/gu,' ').replace(/\s+/g,' ').trim();
+const canonicalRatings=new Map();
+for(let i=0;i<P.length;i++){
+  const key=canonicalKey(i),value=knowledge[phraseKey(i)];
+  if(value==='known'||(value==='review'&&canonicalRatings.get(key)!=='known'))canonicalRatings.set(key,value);
+}
+const rating=i=>canonicalRatings.get(canonicalKey(i));
+let selected='For you',level='Easy',order=[],cursor=0,noticeTimer,flips=new WeakMap(),gesture=null,suppressClickUntil=0,roundStartKnown=0,completionNext=null;
 const LEVELS=['Easy','Medium','Hard'];
 function difficulty(p){
   const n=(p[0].match(/[\p{L}\p{N}]+/gu)||[]).length;
   return n>=10?'Hard':n<=4&&p[7]!=='Advanced'?'Easy':'Medium';
 }
 try{const l=localStorage.getItem('scroll-spanish.level');if(LEVELS.includes(l))level=l}catch{}
-const matching=(topic,l)=>P.map((_,i)=>i).filter(i=>(topic==='For you'||P[i][3]===topic)&&difficulty(P[i])===l);
+const matching=(topic,l)=>{
+  const seen=new Set();
+  return P.map((_,i)=>i).filter(i=>{
+    if((topic!=='For you'&&P[i][3]!==topic)||difficulty(P[i])!==l)return false;
+    const key=canonicalKey(i);
+    if(seen.has(key))return false;
+    seen.add(key);return true;
+  });
+};
+const remaining=(topic,l)=>matching(topic,l).filter(i=>rating(i)!=='known');
+function progress(topic=selected,l=level){
+  const ids=matching(topic,l),left=ids.filter(i=>rating(i)!=='known').length;
+  return {total:ids.length,known:ids.length-left,left};
+}
+function setLevel(l){level=l;try{localStorage.setItem('scroll-spanish.level',level)}catch{}}
+function nextChoice(){
+  const specificTopics=TOPICS.filter(t=>t!=='For you');
+  const at=specificTopics.indexOf(selected);
+  if(selected!=='For you'){
+    const after=specificTopics.slice(at+1).concat(specificTopics.slice(0,at));
+    const next=after.find(t=>remaining(t,level).length);
+    if(next)return {topic:next,level};
+  }
+  const li=LEVELS.indexOf(level);
+  for(const l of LEVELS.slice(li+1).concat(LEVELS.slice(0,li))){
+    if(remaining('For you',l).length)return {topic:'For you',level:l};
+  }
+  return null;
+}
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function artIndex(i){if(i<52)return i;let p=P[i],t=p[3],s=p[0].toLowerCase();if(t==='Café & food')return /café|té|leche|jugo|agua/.test(s)?12:16+i%5;if(t==='Agriculture & work')return /tractor|equipo|bomba/.test(s)?53:/riego/.test(s)?55:/cultivo|malezas|parcela|plantas|suelo|hileras|semillas|cosecha/.test(s)?52:54;if(t==='Getting around')return 21+i%8;if(t==='Feelings')return 38+i%6;if(t==='Making plans')return 44+i%8;if(t==='Shopping')return 62;if(t==='Travel')return 61+i%2;if(t==='Home & routine')return 60+i%4;return topicArt[t]??0}
 function artStyle(a){return '--atlas:url(atlas'+(Math.floor(a/16)+1)+'.webp);--pos:'+((a%4)*100/3)+'% '+(Math.floor((a%16)/4)*100/3)+'%'}
-function notify(s){let e=$('#notice');e.textContent=s;e.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>e.classList.remove('show'),2500)}
+function notify(s,duration=2500){let e=$('#notice');e.textContent=s;e.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>e.classList.remove('show'),duration)}
 function speak(i){if(!('speechSynthesis'in window)){notify('Spanish audio is unavailable on this device.');return}let voices=speechSynthesis.getVoices(),v=voices.find(v=>v.localService&&v.lang==='es-MX')||voices.find(v=>v.localService&&/^es/i.test(v.lang))||voices.find(v=>v.lang==='es-MX')||voices.find(v=>/^es/i.test(v.lang));try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(P[i][0].replace(/ \/ .*/,''));u.lang=v?.lang||'es-MX';if(v)u.voice=v;u.rate=.85;u.onerror=()=>notify('Spanish speech is unavailable. Check your device voice settings.');speechSynthesis.speak(u)}catch{notify('Spanish audio is unavailable.')}} 
-function showTopics(){gesture=null;if('speechSynthesis'in window)speechSynthesis.cancel();lesson.hidden=true;topicScreen.hidden=false;topicScreen.scrollTop=0;cards.innerHTML='';cursor=0}
+function showTopics(){
+  clearGesture();if('speechSynthesis'in window)speechSynthesis.cancel();
+  lesson.hidden=true;topicScreen.hidden=false;topicScreen.scrollTop=0;cards.innerHTML='';cursor=0;
+  renderTopics();
+}
 function makeOrder(){
-  const ids=matching(selected,level);
-  return [...shuffle(ids.filter(i=>rating(i)==='review')), ...shuffle(ids.filter(i=>!rating(i)&&i<52)), ...shuffle(ids.filter(i=>!rating(i)&&i>=52)), ...shuffle(ids.filter(i=>rating(i)==='known'))];
+  const ids=remaining(selected,level);
+  // The whole round contains each unlearned phrase exactly once. Review comes after new material.
+  return [...shuffle(ids.filter(i=>!rating(i)&&i<52)),...shuffle(ids.filter(i=>!rating(i)&&i>=52)),...shuffle(ids.filter(i=>rating(i)==='review'))];
+}
+function updateProgress(){
+  const p=progress(),label=$('#lesson-progress');
+  if(label){label.textContent=selected+' · '+p.known+'/'+p.total+' learned';label.hidden=false;}
+}
+function beginRound(){
+  clearGesture();order=makeOrder();cursor=0;roundStartKnown=progress().known;completionNext=null;renderNext();
+}
+function renderCompletion(){
+  if('speechSynthesis'in window)speechSynthesis.cancel();
+  const p=progress(),gained=p.known-roundStartKnown,complete=p.left===0;
+  completionNext=complete?nextChoice():null;
+  const title=complete?'Done!':'Round complete!';
+  const message=complete?(p.total?'You have learned all '+p.total+' phrases in this topic.':'There are no phrases in this selection.'):'You learned '+gained+' new '+(gained===1?'phrase':'phrases')+'. '+p.left+' left to practice.';
+  const primary=complete?(completionNext?'<button class="completion-primary" data-act="next-topic">Continue to '+esc(completionNext.level!==level?completionNext.level:completionNext.topic)+' →</button>':'<p class="all-done">All available phrases are learned!</p>'):'<button class="completion-primary" data-act="review-round">Practice '+p.left+' remaining '+(p.left===1?'phrase':'phrases')+' →</button>';
+  cards.innerHTML='<section class="completion" aria-labelledby="completion-title"><div class="completion-inner"><div class="completion-icon" aria-hidden="true">'+(complete?'✓':'↶')+'</div><p class="completion-kicker">'+esc(selected)+' · '+esc(level)+'</p><h2 id="completion-title">'+title+'</h2><p>'+esc(message)+'</p><div class="completion-progress"><div style="width:'+(p.total?Math.round(p.known/p.total*100):100)+'%"></div></div><p class="completion-count">'+p.known+' / '+p.total+' learned</p>'+primary+'<button class="completion-secondary" data-act="choose-topic">Choose another topic</button></div></section>';
+  updateProgress();
 }
 function card(i){return '<section class="flashcard" data-i="'+i+'" data-long="'+(difficulty(P[i])==='Hard')+'" data-rating="'+(rating(i)||'')+'"><div class="card-inner"><div class="phrase-row"><button class="listen" data-act="listen" aria-label="Listen to Spanish">'+speaker+'</button><button class="flip" data-act="flip" aria-label="Spanish: '+esc(P[i][0])+'. Tap to switch to English" aria-pressed="false"><span>'+esc(P[i][0])+'</span></button><span aria-hidden="true"></span></div><div class="scene" style="'+artStyle(artIndex(i))+'" aria-hidden="true"></div><div class="rating-actions" aria-label="Rate this phrase"><button class="rate review" data-act="review" aria-pressed="'+(rating(i)==='review')+'"><span aria-hidden="true">↶</span> Still learning</button><button class="rate known" data-act="known" aria-pressed="'+(rating(i)==='known')+'">I knew it <span aria-hidden="true">✓</span></button></div></div><div class="swipe-feedback" aria-hidden="true"></div></section>'}
 function renderNext(){
-  if(cursor>=order.length){order=makeOrder();cursor=0}
-  if(!order.length){showTopics();notify('Choose a different topic or level.');return}
+  clearGesture();updateProgress();
+  while(cursor<order.length&&rating(order[cursor])==='known')cursor++;
+  if(cursor>=order.length){renderCompletion();return}
   if('speechSynthesis'in window)speechSynthesis.cancel();
   cards.innerHTML=card(order[cursor++]);
 }
-function openTopic(t){gesture=null;finishQuickStart();selected=t;topicScreen.hidden=true;lesson.hidden=false;order=makeOrder();cursor=0;renderNext()}
+function openTopic(t){clearGesture();finishQuickStart();selected=t;topicScreen.hidden=true;lesson.hidden=false;beginRound()}
 function flip(c){let b=c.querySelector('.flip'),i=Number(c.dataset.i),english=b.getAttribute('aria-pressed')==='true',span=b.querySelector('span'),prior=flips.get(b);if(prior)clearTimeout(prior);b.classList.add('turning');const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;flips.set(b,setTimeout(()=>{let next=!english;span.textContent=P[i][next?1:0];b.setAttribute('aria-pressed',String(next));b.setAttribute('aria-label',(next?'English: ':'Spanish: ')+span.textContent+'. Tap to switch to '+(next?'Spanish':'English'));b.classList.toggle('is-English',next);b.classList.remove('turning');flips.delete(b)},reduce?0:125))}
 function rate(c,value){
-  if(!c||!c.isConnected||lesson.hidden||c.dataset.advancing)return;
-  const i=Number(c.dataset.i),key=phraseKey(i);
-  knowledge[key]=value;
-  let saved=true;try{localStorage.setItem(knowledgeKey,JSON.stringify(knowledge))}catch{saved=false}
-  c.dataset.rating=value;
-  c.querySelectorAll('.rate').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.act===value)));
-  // Revisit after up to four different cards. Do not queue duplicates.
-  if(value==='review'){
-    const pending=order.slice(cursor,cursor+4);
-    if(!pending.includes(i)){
-      const at=Math.min(cursor+4,order.length);
-      const existing=order.indexOf(i,cursor);
-      if(existing>=0)order.splice(existing,1);
-      order.splice(Math.min(at,order.length),0,i);
-    }
-  }else{
-    // Remove any extra review copy after the current answer.
-    order=order.slice(0,cursor).concat(order.slice(cursor).filter(x=>x!==i));
-  }
+  if(!c||!c.isConnected||lesson.hidden||!c.classList.contains('flashcard')||c.dataset.advancing)return;
+  if(value!=='known'&&value!=='review')return;
   c.dataset.advancing='1';
-  c.classList.remove('dragging');
-  c.style.setProperty('--drag-x',value==='known'?'105vw':'-105vw');
-  c.style.setProperty('--drag-angle',value==='known'?'10deg':'-10deg');
-  c.classList.add('rated');
-  notify((value==='known'?'✓ I knew it':'↶ Added to review')+(saved?'':' · not saved on this device'));
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  setTimeout(()=>{
-    if(!c.isConnected)return;
-    renderNext();
-  },reduced?0:180);
+  const i=Number(c.dataset.i),key=phraseKey(i),canonical=canonicalKey(i);
+  if(rating(i)==='known'){renderNext();return}
+  knowledge[key]=value;
+  canonicalRatings.set(canonical,value);
+  let saved=true;
+  try{localStorage.setItem(knowledgeKey,JSON.stringify(knowledge))}catch{saved=false}
+  // Never reinsert a card in this round, and don't wait for an exit animation.
+  renderNext();
+  if(cards.firstElementChild?.classList.contains('flashcard')||!saved){
+    notify((value==='known'?'✓ I knew it':'↶ Review after this round')+(saved?'':' · not saved on this device'),saved?650:2500);
+  }
 }
 function clearGesture(){
   if(!gesture)return;
   const c=gesture.c;c.classList.remove('dragging');c.style.removeProperty('--drag-x');c.style.removeProperty('--drag-angle');c.removeAttribute('data-direction');
   gesture=null;
 }
+function swipeThreshold(){return Math.max(30,Math.min(54,cards.clientWidth*.12))}
 cards.addEventListener('pointerdown',e=>{
-  if(!e.isPrimary||e.button!==0||e.target.closest('.rating-actions'))return;
+  if(e.isPrimary===false||e.button>0||gesture)return;
+  // A fresh finger-down is a real new interaction, not the synthetic click from the last swipe.
+  suppressClickUntil=0;
   const c=e.target.closest('.flashcard');if(!c||c.dataset.advancing)return;
   gesture={id:e.pointerId,c,x:e.clientX,y:e.clientY,axis:null};
 });
 cards.addEventListener('pointermove',e=>{
   const g=gesture;if(!g||g.id!==e.pointerId)return;
   const dx=e.clientX-g.x,dy=e.clientY-g.y;
-  if(!g.axis&&Math.max(Math.abs(dx),Math.abs(dy))>12)g.axis=Math.abs(dx)>Math.abs(dy)*1.25?'x':'y';
-  if(g.axis==='y')return;
+  if(!g.axis&&Math.max(Math.abs(dx),Math.abs(dy))>=6)g.axis=Math.abs(dx)>Math.abs(dy)*1.10?'x':'y';
   if(g.axis!=='x')return;
-  if(e.pointerType==='mouse'&&!g.c.hasPointerCapture(e.pointerId))g.c.setPointerCapture(e.pointerId);
+  if(e.cancelable)e.preventDefault();
+  try{if(!cards.hasPointerCapture(e.pointerId))cards.setPointerCapture(e.pointerId)}catch{}
   g.c.classList.add('dragging');
-  g.c.style.setProperty('--drag-x',dx*.72+'px');g.c.style.setProperty('--drag-angle',Math.max(-8,Math.min(8,dx/22))+'deg');
+  g.c.style.setProperty('--drag-x',dx*.84+'px');g.c.style.setProperty('--drag-angle',Math.max(-6,Math.min(6,dx/28))+'deg');
   g.c.dataset.direction=dx>0?'known':'review';
-});
+},{passive:false});
 cards.addEventListener('pointerup',e=>{
   const g=gesture;if(!g||g.id!==e.pointerId)return;
-  const dx=e.clientX-g.x;
-  if(g.axis==='y')suppressClickUntil=Date.now()+500;
-  if(g.axis==='x'){
-    suppressClickUntil=Date.now()+500;
-    if(Math.abs(dx)>=Math.min(95,cards.clientWidth*.22)){
-      const c=g.c;clearGesture();rate(c,dx>0?'known':'review');return;
-    }
-  }
-  clearGesture();
+  const dx=e.clientX-g.x,dy=e.clientY-g.y,ax=Math.abs(dx),ay=Math.abs(dy);
+  // Measure release displacement even for a very fast flick without an intermediate move event.
+  const horizontal=ax>=swipeThreshold()&&ax>ay*1.12;
+  if(horizontal||Math.max(ax,ay)>10){suppressClickUntil=Date.now()+250;if(e.cancelable)e.preventDefault();}
+  const c=g.c;clearGesture();
+  if(horizontal)rate(c,dx>0?'known':'review');
 });
-cards.addEventListener('pointercancel',clearGesture);
-cards.addEventListener('lostpointercapture',e=>{if(gesture&&e.target===gesture.c)clearGesture()});
+cards.addEventListener('pointercancel',e=>{if(gesture?.id===e.pointerId)clearGesture()});
+cards.addEventListener('lostpointercapture',e=>{if(gesture?.id===e.pointerId&&e.target===cards)clearGesture()});
 function renderTopics(){
   $('#levels').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.level===level)));
-  list.innerHTML=TOPICS.filter(t=>matching(t,level).length).map(t=>'<button class="topic-option" data-topic="'+esc(t)+'"><span class="topic-scene" style="'+artStyle(topicArt[t]??0)+'" aria-hidden="true"></span><strong>'+esc(t)+'</strong>'+arrow+'</button>').join('');
+  list.innerHTML=TOPICS.filter(t=>matching(t,level).length).map(t=>{
+    const p=progress(t,level);
+    return '<button class="topic-option" data-topic="'+esc(t)+'"><span class="topic-scene" style="'+artStyle(topicArt[t]??0)+'" aria-hidden="true"></span><span class="topic-label"><strong>'+esc(t)+'</strong><small>'+(p.left?p.left+' remaining · '+p.known+' learned':'✓ Done')+'</small></span>'+arrow+'</button>';
+  }).join('');
 }
-$('#levels').addEventListener('click',e=>{const b=e.target.closest('[data-level]');if(!b)return;level=b.dataset.level;try{localStorage.setItem('scroll-spanish.level',level)}catch{}renderTopics()});
+$('#levels').addEventListener('click',e=>{const b=e.target.closest('[data-level]');if(!b)return;setLevel(b.dataset.level);renderTopics()});
 renderTopics();
 list.addEventListener('click',e=>{const b=e.target.closest('[data-topic]');if(b)openTopic(b.dataset.topic)});
 $('#back').addEventListener('click',showTopics);
-cards.addEventListener('click',e=>{if(Date.now()<suppressClickUntil&&e.detail!==0)return;let c=e.target.closest('.flashcard');if(!c)return;let a=e.target.closest('[data-act]')?.dataset.act;if(a==='known'||a==='review'){rate(c,a);return}if(a==='listen'){speak(Number(c.dataset.i));return}if(a==='flip'||e.target.closest('.scene'))flip(c)});
-document.addEventListener('keydown',e=>{if(lesson.hidden)return;if(e.key==='Escape')showTopics();if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();rate(cards.firstElementChild,e.key==='ArrowRight'?'known':'review');}if(e.key==='ArrowDown'||e.key==='ArrowUp')e.preventDefault()});
+cards.addEventListener('click',e=>{
+  if(Date.now()<suppressClickUntil&&e.detail!==0)return;
+  const a=e.target.closest('[data-act]')?.dataset.act;
+  if(a==='review-round'){beginRound();return}
+  if(a==='next-topic'&&completionNext){const next=completionNext;setLevel(next.level);openTopic(next.topic);return}
+  if(a==='choose-topic'){showTopics();return}
+  const c=e.target.closest('.flashcard');if(!c)return;
+  if(a==='known'||a==='review'){rate(c,a);return}
+  if(a==='listen'){speak(Number(c.dataset.i));return}
+  if(a==='flip'||e.target.closest('.scene'))flip(c)
+});
+document.addEventListener('keydown',e=>{if(lesson.hidden)return;if(e.key==='Escape')showTopics();if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();if(!e.repeat)rate(cards.firstElementChild,e.key==='ArrowRight'?'known':'review');}if(e.key==='ArrowDown'||e.key==='ArrowUp')e.preventDefault()});
 function finishWelcome(){if(welcome.hidden)return;welcome.hidden=true;showTopics()}
 setTimeout(finishWelcome,matchMedia('(prefers-reduced-motion: reduce)').matches?100:1920);
 welcome.addEventListener('click',finishWelcome,{once:true});
