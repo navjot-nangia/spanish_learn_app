@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fcf6e9">
+<meta name="theme-color" content="#fafafa">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Scroll Spanish">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="app.css?v=11">
+<link rel="stylesheet" href="app.css?v=12">
+<link rel="preload" href="fonts/inter-regular.woff" as="font" type="font/woff" crossorigin>
 <title>Scroll Spanish</title>
 </head>
 <body>
@@ -15,17 +16,16 @@
 </section>
 <main id="topics" class="topics-screen" hidden>
   <div class="topic-content">
-    <h1>What do you want<br>to practice today?</h1>
-    <section id="quick-start" class="quick-start" aria-labelledby="quick-start-title" hidden>
-      <h2 id="quick-start-title">How to practice</h2>
-      <ol>
-        <li>Choose a level and a topic.</li>
-        <li>Tap the Spanish words to see the English.</li>
-        <li>Tap the speaker to hear the Spanish.</li>
-        <li>Swipe right once to mark a phrase learned, or left to practice it later.</li>
-        <li>Learned phrases stay out of your feed. Practice up to 50 distinct phrases in each round.</li>
-      </ol>
-    </section>
+    <h1>What do you want to practice today?</h1>
+    <details id="quick-start" class="quick-start" open hidden>
+      <summary>How to practice <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <ul>
+        <li>Choose a level and topic. Tap a phrase for its translation or the speaker for Spanish audio.</li>
+        <li>Swipe right if you knew it; swipe left to practice it later. You can also tap the rating buttons.</li>
+        <li>Practice up to 50 distinct phrases per round. Learned phrases stay out of future rounds.</li>
+      </ul>
+    </details>
+    <span class="level-label">Difficulty</span>
     <div id="levels" class="levels" role="group" aria-label="Difficulty">
       <button data-level="Easy" aria-pressed="true">Easy</button>
       <button data-level="Medium" aria-pressed="false">Medium</button>
@@ -35,11 +35,13 @@
   </div>
 </main>
 <main id="lesson" class="lesson" hidden aria-label="Spanish flashcards">
-  <button id="back" class="back" aria-label="Choose another topic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button>
-  <p id="lesson-progress" class="lesson-progress" aria-live="polite" hidden></p>
+  <header class="lesson-header">
+    <button id="back" class="back" aria-label="Choose another topic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button>
+    <div class="lesson-meta"><p id="lesson-progress" class="lesson-progress" aria-live="polite" hidden></p><div class="lesson-track" aria-hidden="true"><span id="lesson-fill"></span></div></div>
+  </header>
   <div id="cards" class="cards" tabindex="0" aria-label="Swipe right if you knew it or left to review"></div>
 </main>
 <div id="notice" class="notice" role="status" aria-live="polite"></div>
-<script src="phrases.js?v=11"></script><script src="app.js?v=11"></script>
+<script src="phrases.js?v=12"></script><script src="app.js?v=12"></script>
 </body>
 </html>

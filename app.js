@@ -1,14 +1,18 @@
 'use strict';
 const $=s=>document.querySelector(s),topicScreen=$('#topics'),lesson=$('#lesson'),cards=$('#cards'),list=$('#topic-list'),welcome=$('#welcome');
-const quickStart=$('#quick-start'),quickStartKey='scroll-spanish.level-start-seen';
+const storagePrefix=window.location?.search==='?qa=responsive'?'scroll-spanish.qa.':'scroll-spanish.';
+const quickStart=$('#quick-start'),quickStartKey=storagePrefix+'level-start-seen';
 if(quickStart){quickStart.hidden=false;try{quickStart.hidden=localStorage.getItem(quickStartKey)==='1'}catch{}}
 function finishQuickStart(){if(!quickStart||quickStart.hidden)return;quickStart.hidden=true;try{localStorage.setItem(quickStartKey,'1')}catch{}}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TOPICS=['For you',...new Set(P.map(p=>p[3]))];
 const topicArt={'For you':0,'Basics':1,'Café & food':12,'Getting around':28,'Small talk':29,'Feelings':38,'Making plans':44,'Agriculture & work':52,'Shopping':62,'Home & routine':60,'Travel':61};
-const speaker='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>';
-const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
-const knowledgeKey='scroll-spanish.knowledge-v1';
+const speaker='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>';
+const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+const check='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
+const reviewArrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg>';
+const roundIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/></svg>';
+const knowledgeKey=storagePrefix+'knowledge-v1';
 let knowledge=Object.create(null);
 try{Object.assign(knowledge,JSON.parse(localStorage.getItem(knowledgeKey)||'{}'))}catch{}
 const phraseKey=i=>JSON.stringify([P[i][0],P[i][1]]);
@@ -28,7 +32,7 @@ function difficulty(p){
   const n=(p[0].match(/[\p{L}\p{N}]+/gu)||[]).length;
   return n>=10?'Hard':n<=4&&p[7]!=='Advanced'?'Easy':'Medium';
 }
-try{const l=localStorage.getItem('scroll-spanish.level');if(LEVELS.includes(l))level=l}catch{}
+try{const l=localStorage.getItem(storagePrefix+'level');if(LEVELS.includes(l))level=l}catch{}
 const matchingCache=new Map();
 const matching=(topic,l)=>{
   const cacheKey=topic+'|'+l;if(matchingCache.has(cacheKey))return matchingCache.get(cacheKey);
@@ -46,7 +50,7 @@ function progress(topic=selected,l=level){
   const ids=matching(topic,l),left=ids.filter(i=>rating(i)!=='known').length;
   return {total:ids.length,known:ids.length-left,left};
 }
-function setLevel(l){level=l;try{localStorage.setItem('scroll-spanish.level',level)}catch{}}
+function setLevel(l){level=l;try{localStorage.setItem(storagePrefix+'level',level)}catch{}}
 function nextChoice(){
   const specificTopics=TOPICS.filter(t=>t!=='For you');
   const at=specificTopics.indexOf(selected);
@@ -82,6 +86,7 @@ function makeOrder(){
 function updateProgress(){
   const p=progress(),label=$('#lesson-progress');
   if(label){label.textContent=selected+' · '+Math.min(cursor,order.length)+'/'+order.length+' · '+p.known+' learned';label.hidden=false;}
+  const fill=$('#lesson-fill');if(fill){const completed=cards.firstElementChild?.classList.contains('completion')?order.length:Math.max(0,cursor-1);fill.style.width=(order.length?Math.min(100,completed/order.length*100):100)+'%';}
 }
 function beginRound(){
   clearGesture();order=makeOrder();cursor=0;roundStartKnown=progress().known;completionNext=null;renderNext();
@@ -90,13 +95,13 @@ function renderCompletion(){
   if('speechSynthesis'in window)speechSynthesis.cancel();
   const p=progress(),gained=p.known-roundStartKnown,complete=p.left===0;
   completionNext=complete?nextChoice():null;
-  const title=complete?'Done!':'Round complete!';
+  const title=complete?'Done':'Round complete';
   const message=complete?(p.total?'You have learned all '+p.total+' phrases in this topic.':'There are no phrases in this selection.'):'You practiced '+order.length+' '+(order.length===1?'phrase':'phrases')+' and learned '+gained+'. '+p.left+' left to practice.';
-  const primary=complete?(completionNext?'<button class="completion-primary" data-act="next-topic">Continue to '+esc(completionNext.level!==level?completionNext.level:completionNext.topic)+' →</button>':'<p class="all-done">All available phrases are learned!</p>'):'<button class="completion-primary" data-act="review-round">Start next '+Math.min(ROUND_SIZE,p.left)+'-phrase round →</button>';
-  cards.innerHTML='<section class="completion" aria-labelledby="completion-title"><div class="completion-inner"><div class="completion-icon" aria-hidden="true">'+(complete?'✓':'↶')+'</div><p class="completion-kicker">'+esc(selected)+' · '+esc(level)+'</p><h2 id="completion-title">'+title+'</h2><p>'+esc(message)+'</p><div class="completion-progress"><div style="width:'+(p.total?Math.round(p.known/p.total*100):100)+'%"></div></div><p class="completion-count">'+p.known+' / '+p.total+' learned</p>'+primary+'<button class="completion-secondary" data-act="choose-topic">Choose another topic</button></div></section>';
+  const primary=complete?(completionNext?'<button class="completion-primary" data-act="next-topic">Continue to '+esc(completionNext.level!==level?completionNext.level:completionNext.topic)+' '+arrow+'</button>':'<p class="all-done">All available phrases are learned</p>'):'<button class="completion-primary" data-act="review-round">Start next '+Math.min(ROUND_SIZE,p.left)+'-phrase round '+arrow+'</button>';
+  cards.innerHTML='<section class="completion" aria-labelledby="completion-title"><div class="completion-inner"><div class="completion-icon" aria-hidden="true">'+(complete?check:roundIcon)+'</div><p class="completion-kicker">'+esc(selected)+' · '+esc(level)+'</p><h2 id="completion-title">'+title+'</h2><p>'+esc(message)+'</p><div class="completion-progress"><div style="width:'+(p.total?Math.round(p.known/p.total*100):100)+'%"></div></div><p class="completion-count">'+p.known+' / '+p.total+' learned</p>'+primary+'<button class="completion-secondary" data-act="choose-topic">Choose another topic</button></div></section>';
   updateProgress();
 }
-function card(i){return '<section class="flashcard" data-i="'+i+'" data-long="'+(difficulty(P[i])==='Hard')+'" data-rating="'+(rating(i)||'')+'"><div class="card-inner"><div class="phrase-row"><button class="listen" data-act="listen" aria-label="Listen to Spanish">'+speaker+'</button><button class="flip" data-act="flip" aria-label="Spanish: '+esc(P[i][0])+'. Tap to switch to English" aria-pressed="false"><span>'+esc(P[i][0])+'</span></button><span aria-hidden="true"></span></div><div class="scene" style="'+artStyle(artIndex(i))+'" aria-hidden="true"></div><div class="rating-actions" aria-label="Rate this phrase"><button class="rate review" data-act="review" aria-pressed="'+(rating(i)==='review')+'"><span aria-hidden="true">↶</span> Still learning</button><button class="rate known" data-act="known" aria-pressed="'+(rating(i)==='known')+'">I knew it <span aria-hidden="true">✓</span></button></div></div><div class="swipe-feedback" aria-hidden="true"></div></section>'}
+function card(i){return '<section class="flashcard" data-i="'+i+'" data-long="'+(difficulty(P[i])==='Hard')+'" data-rating="'+(rating(i)||'')+'"><div class="card-inner"><div class="phrase-row"><button class="listen" data-act="listen" aria-label="Listen to Spanish">'+speaker+'</button><button class="flip" data-act="flip" aria-label="Spanish: '+esc(P[i][0])+'. Tap to switch to English" aria-pressed="false"><span class="phrase-text" lang="es">'+esc(P[i][0])+'</span><small class="flip-hint">Tap for English</small></button><span aria-hidden="true"></span></div><div class="scene" style="'+artStyle(artIndex(i))+'" aria-hidden="true"></div><div class="rating-actions" aria-label="Rate this phrase"><button class="rate review" data-act="review" aria-pressed="'+(rating(i)==='review')+'"> '+reviewArrow+' Still learning</button><button class="rate known" data-act="known" aria-pressed="'+(rating(i)==='known')+'">I knew it '+check+'</button></div></div><div class="swipe-feedback" aria-hidden="true"></div></section>'}
 function renderNext(){
   clearGesture();updateProgress();
   while(cursor<order.length&&rating(order[cursor])==='known')cursor++;
@@ -105,7 +110,7 @@ function renderNext(){
   cards.innerHTML=card(order[cursor++]);updateProgress();
 }
 function openTopic(t){clearGesture();finishQuickStart();selected=t;topicScreen.hidden=true;lesson.hidden=false;beginRound()}
-function flip(c){let b=c.querySelector('.flip'),i=Number(c.dataset.i),english=b.getAttribute('aria-pressed')==='true',span=b.querySelector('span'),prior=flips.get(b);if(prior)clearTimeout(prior);b.classList.add('turning');const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;flips.set(b,setTimeout(()=>{let next=!english;span.textContent=P[i][next?1:0];b.setAttribute('aria-pressed',String(next));b.setAttribute('aria-label',(next?'English: ':'Spanish: ')+span.textContent+'. Tap to switch to '+(next?'Spanish':'English'));b.classList.toggle('is-English',next);b.classList.remove('turning');flips.delete(b)},reduce?0:125))}
+function flip(c){let b=c.querySelector('.flip'),i=Number(c.dataset.i),english=b.getAttribute('aria-pressed')==='true',span=b.querySelector('span'),prior=flips.get(b);if(prior)clearTimeout(prior);b.classList.add('turning');const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;flips.set(b,setTimeout(()=>{let next=!english;span.textContent=P[i][next?1:0];span.setAttribute('lang',next?'en':'es');const hint=b.querySelector('.flip-hint');if(hint)hint.textContent=next?'Tap for Spanish':'Tap for English';b.setAttribute('aria-pressed',String(next));b.setAttribute('aria-label',(next?'English: ':'Spanish: ')+span.textContent+'. Tap to switch to '+(next?'Spanish':'English'));b.classList.toggle('is-English',next);b.classList.remove('turning');flips.delete(b)},reduce?0:125))}
 function rate(c,value){
   if(!c||!c.isConnected||lesson.hidden||!c.classList.contains('flashcard')||c.dataset.advancing)return;
   if(value!=='known'&&value!=='review')return;
@@ -119,7 +124,7 @@ function rate(c,value){
   // Immediately render the next card; its CSS fade never locks input.
   renderNext();
   if(cards.firstElementChild?.classList.contains('flashcard')||!saved){
-    notify((value==='known'?'✓ I knew it':'↶ Review after this round')+(saved?'':' · not saved on this device'),saved?650:2500);
+    notify((value==='known'?'I knew it':'Review after this round')+(saved?'':' · not saved on this device'),saved?650:2500);
   }
 }
 function clearGesture(){
@@ -161,7 +166,7 @@ function renderTopics(){
   $('#levels').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.level===level)));
   list.innerHTML=TOPICS.filter(t=>matching(t,level).length).map(t=>{
     const p=progress(t,level);
-    return '<button class="topic-option" data-topic="'+esc(t)+'"><span class="topic-scene" style="'+artStyle(topicArt[t]??0)+'" aria-hidden="true"></span><span class="topic-label"><strong>'+esc(t)+'</strong><small>'+(p.left?p.left+' remaining · '+p.known+' learned':'✓ Done')+'</small></span>'+arrow+'</button>';
+    return '<button class="topic-option" data-topic="'+esc(t)+'"><span class="topic-scene" style="'+artStyle(topicArt[t]??0)+'" aria-hidden="true"></span><span class="topic-label"><strong>'+esc(t)+'</strong><small>'+(p.left?p.left+' remaining · '+p.known+' learned':'Done')+'</small></span>'+arrow+'</button>';
   }).join('');
 }
 $('#levels').addEventListener('click',e=>{const b=e.target.closest('[data-level]');if(!b)return;setLevel(b.dataset.level);renderTopics()});
