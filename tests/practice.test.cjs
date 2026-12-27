@@ -7,7 +7,7 @@ class Node {
  get innerHTML(){return this.html;}
 }
 function boot(saved=new Map(),query=""){
- let nodes=new Map();for(let s of ['#topics','#lesson','#cards','#topic-list','#welcome','#quick-start','#notice','#levels','#back','#lesson-progress','#lesson-fill'])nodes.set(s,new Node());nodes.get('#lesson').hidden=true;nodes.get('#levels').buttons=['Easy','Medium','Hard'].map(l=>{let b=new Node();b.dataset.level=l;return b});
+ let nodes=new Map();for(let s of ['#topics','#lesson','#cards','#topic-list','#welcome','#quick-start','#notice','#levels','#back','#lesson-help','#help-overlay','#close-help','#lesson-progress','#lesson-fill'])nodes.set(s,new Node());nodes.get('#lesson').hidden=true;nodes.get('#help-overlay').hidden=true;nodes.get('#levels').buttons=['Easy','Medium','Hard'].map(l=>{let b=new Node();b.dataset.level=l;return b});
  const doc={querySelector:s=>nodes.get(s),addEventListener(){}};const ls={getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,String(v))};
  const context=vm.createContext({document:doc,window:{location:{search:query}},navigator:{},localStorage:ls,setTimeout:()=>0,clearTimeout:()=>{},matchMedia:()=>({matches:false}),addEventListener(){},console});vm.runInContext(phrases+'\n'+scenes+'\n'+src,context);
  const run=code=>vm.runInContext(code,context);return {run,saved,nodes,cards:nodes.get('#cards'),i:()=>Number(nodes.get('#cards').firstElementChild?.dataset.i),get completion(){return nodes.get('#cards').innerHTML.includes('class="completion"')},rate(v){run(`rate(cards.firstElementChild, '${v}')`)},open(topic='Basics',level='Easy'){run(`setLevel(${JSON.stringify(level)});openTopic(${JSON.stringify(topic)})`)}};
@@ -26,27 +26,31 @@ test('a completed For you level advances to the next difficulty',()=>{const a=bo
 test('every topic and level has at least 50 distinct cards and round size is 50',()=>{const a=boot();for(const level of ['Easy','Medium','Hard'])for(const topic of a.run('TOPICS')){a.open(topic,level);assert.ok(a.run('progress().total')>=50);assert.equal(a.run('order.length'),50);assert.equal(a.run('new Set(order.map(canonicalKey)).size'),50)}});
 test('incoming fade uses 1200ms, reduced motion is respected, and consecutive swipes still register',()=>{const css=fs.readFileSync(path.join(root,'app.css'),'utf8');assert.match(css,/card-fade-in 1200ms/);assert.match(css,/prefers-reduced-motion:reduce/);const a=boot();a.open();const start=a.i();a.rate('known');const next=a.i();assert.notEqual(start,next);a.rate('known');assert.notEqual(next,a.i());assert.equal(a.run('progress().known'),2)});
 test('all phrases marked learned shows global completion with no next button',()=>{const a=boot();a.run('for(let i=0;i<P.length;i++){canonicalRatings.set(canonicalKey(i),"known")};openTopic("For you")');assert.ok(a.completion);assert.match(a.cards.innerHTML,/All available phrases are learned/);assert.equal(a.run('completionNext'),null)});
-test('published PWA version and cache entries match',()=>{const h=fs.readFileSync(path.join(root,'index.html'),'utf8'),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');for(let file of ['app.js','app.css','phrases.js','scene-matches.js']){assert.ok(h.includes(file+'?v=13'));assert.ok(sw.includes(file+'?v=13'))}assert.ok(sw.includes('v13-semantic-scenes'));});
+test('published PWA version and cache entries match',()=>{const h=fs.readFileSync(path.join(root,'index.html'),'utf8'),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');for(let file of ['app.js','app.css','phrases.js','scene-matches.js']){assert.ok(h.includes(file+'?v=14'));assert.ok(sw.includes(file+'?v=14'))}assert.ok(sw.includes('v14-anchored-scenes'));});
 
 test('responsive QA uses its own progress keys without touching live learning data',()=>{const saved=new Map();const live=boot(saved);live.open();live.rate('known');const original=saved.get('scroll-spanish.knowledge-v1');const qa=boot(saved,'?qa=responsive');qa.open();qa.rate('known');assert.equal(saved.get('scroll-spanish.knowledge-v1'),original);assert.equal(Object.keys(JSON.parse(saved.get('scroll-spanish.qa.knowledge-v1'))).length,1);});
 
 test('real round progress advances on completed cards only',()=>{const a=boot();a.open('Basics','Easy');const fill=a.nodes.get('#lesson-fill');assert.equal(fill.style.width,'0%');a.rate('known');assert.equal(fill.style.width,'2%');a.rate('review');assert.equal(fill.style.width,'4%');for(let i=2;i<50;i++)a.rate('review');assert.equal(fill.style.width,'100%');assert.ok(a.completion)});
 
-test('every bilingual phrase has one audited scene or text-only classification, and source has not drifted',()=>{
- const {createHash}=require('node:crypto');const a=boot();assert.equal(a.run('P.length'),2966);assert.equal(a.run('SCENE_MATCHES.length'),2966);assert.equal(a.run('SCENE_CONFIDENCE.length'),2966);assert.equal(a.run('SCENE_LABELS.length'),64);
+test('every bilingual phrase has a reviewed visual and original text has not drifted',()=>{
+ const {createHash}=require('node:crypto');const a=boot();assert.equal(a.run('P.length'),2966);assert.equal(a.run('SCENE_MATCHES.length'),2966);assert.equal(a.run('SCENE_CONFIDENCE.length'),2966);
  assert.equal(a.run('SCENE_PHRASE_SHA256'),createHash('sha256').update(Buffer.from(phrases)).digest('hex'));
- assert.ok(a.run("SCENE_MATCHES.every((t,i)=>Number.isInteger(t)&&t>=-1&&t<64&&['E','R','T'].includes(SCENE_CONFIDENCE[i])&&(t===-1)===(SCENE_CONFIDENCE[i]==='T'))"));
- for(let atlas=1;atlas<=4;atlas++){const f=fs.readFileSync(path.join(root,'atlas'+atlas+'.webp'));assert.equal(f.toString('ascii',0,4),'RIFF');assert.equal(f.toString('ascii',8,12),'WEBP')}
- assert.equal(a.run('P.every((_,i)=>{const t=artIndex(i);return t===null?!lessonScene(i):lessonScene(i).includes("data-scene=\\\""+t+"\\\"")})'),true)
+ assert.ok(a.run("SCENE_MATCHES.every((t,i)=>Number.isInteger(t)&&t>=0&&t<SCENE_LABELS.length&&['E','R','V'].includes(SCENE_CONFIDENCE[i]))"));
+ for(let atlas=1;atlas<=Math.ceil(a.run('SCENE_LABELS.length')/16);atlas++){const f=fs.readFileSync(path.join(root,'atlas'+atlas+'.webp'));assert.equal(f.toString('ascii',0,4),'RIFF');assert.equal(f.toString('ascii',8,12),'WEBP')}
+ assert.equal(a.run('P.every((_,i)=>lessonScene(i).includes("data-scene=\\""+artIndex(i)+"\\""))'),true);
 });
-test('specific phrases use the correct scene; unsupported items never receive arbitrary art',()=>{
+test('old verified assignments preserved and new pictures match the key subject',()=>{
  const a=boot();
- for(const [id,tile] of [[12,12],[19,19],[23,23],[24,24],[52,19],[56,null],[60,12],[72,18],[148,52],[156,53],[164,52],[525,null],[615,null],[2227,null],[2267,null],[2576,55],[2846,null],[2896,27]])assert.equal(a.run('artIndex('+id+')'),tile,'phrase '+id);
+ for(const [id,tile] of [[12,12],[19,19],[23,23],[24,24],[52,19],[60,12],[72,18],[148,52],[156,53],[164,52],[2576,55],[2896,27]])assert.equal(a.run('artIndex('+id+')'),tile,'phrase '+id);
+ assert.match(a.run('SCENE_LABELS[artIndex(56)]'),/tea/i);
+ assert.match(a.run('SCENE_LABELS[artIndex(1098)]'),/dessert/i);
+ assert.ok(a.run('P.every((_,i)=>artIndex(i)!==null)'));
  assert.equal(a.run("P.every((p,i)=>artIndex(i)!==12||/café/i.test(p[0]))"),true);
- assert.match(a.run('card(56)'),/data-illustrated="false"/);
- assert.doesNotMatch(a.run('card(56)'),/class="scene"/);
- assert.match(a.run('card(52)'),/data-scene="19"/);
- assert.match(a.run('card(56)'),/Tap for English/);
- assert.match(a.run('card(56)'),/I knew it/);
+});
+test('only the phrase, audio and art remain on a practice card; help is gated by eye button',()=>{
+ const a=boot(),html=a.run('card(1098)');
+ assert.match(html,/class="scene"/);assert.match(html,/data-act="listen"/);assert.match(html,/data-act="flip"/);
+ assert.doesNotMatch(html,/flip-hint|rating-actions|data-act="review"|data-act="known"|Still learning|I knew it/);
+ assert.equal(a.nodes.get('#help-overlay').hidden,true);a.nodes.get('#lesson-help').handlers.click();assert.equal(a.nodes.get('#help-overlay').hidden,false);a.nodes.get('#close-help').handlers.click();assert.equal(a.nodes.get('#help-overlay').hidden,true);
 });
 test('specific QA sample links use isolated progress namespace',()=>{const a=boot(new Map(),'?qa=responsive&sample=56');a.open();a.rate('known');assert.equal(a.saved.has('scroll-spanish.knowledge-v1'),false);assert.equal(a.saved.has('scroll-spanish.qa.knowledge-v1'),true)});

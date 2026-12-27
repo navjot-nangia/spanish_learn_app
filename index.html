@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#fafafa">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Scroll Spanish">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="app.css?v=13">
+<link rel="stylesheet" href="app.css?v=14">
 <link rel="preload" href="fonts/inter-regular.woff" as="font" type="font/woff" crossorigin>
 <title>Scroll Spanish</title>
 </head>
@@ -17,14 +17,6 @@
 <main id="topics" class="topics-screen" hidden>
   <div class="topic-content">
     <h1>What do you want to practice today?</h1>
-    <details id="quick-start" class="quick-start" open hidden>
-      <summary>How to practice <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-      <ul>
-        <li>Choose a level and topic. Tap a phrase for its translation or the speaker for Spanish audio.</li>
-        <li>Swipe right if you knew it; swipe left to practice it later. You can also tap the rating buttons.</li>
-        <li>Practice up to 50 distinct phrases per round. Learned phrases stay out of future rounds.</li>
-      </ul>
-    </details>
     <span class="level-label">Difficulty</span>
     <div id="levels" class="levels" role="group" aria-label="Difficulty">
       <button data-level="Easy" aria-pressed="true">Easy</button>
@@ -38,10 +30,20 @@
   <header class="lesson-header">
     <button id="back" class="back" aria-label="Choose another topic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button>
     <div class="lesson-meta"><p id="lesson-progress" class="lesson-progress" aria-live="polite" hidden></p><div class="lesson-track" aria-hidden="true"><span id="lesson-fill"></span></div></div>
+    <button id="lesson-help" class="lesson-help" aria-label="Show practice instructions" aria-haspopup="dialog" aria-expanded="false" aria-controls="help-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.75"/></svg></button>
   </header>
+  <div id="help-overlay" class="help-overlay" hidden>
+    <section id="help-panel" class="help-panel" role="dialog" aria-modal="true" aria-labelledby="help-heading">
+      <div class="help-heading"><h2 id="help-heading">How to practice</h2><button id="close-help" aria-label="Close instructions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <div class="help-step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg><div><strong>Swipe left</strong><span>Still learning</span></div></div>
+      <div class="help-step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg><div><strong>Swipe right</strong><span>I knew it</span></div></div>
+      <div class="help-step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5a2 2 0 0 1 4 0v7l2-1 2 1 2-1 2 2v4a5 5 0 0 1-5 5h-2a5 5 0 0 1-4-2l-4-5a2 2 0 0 1 3-2Z"/></svg><div><strong>Tap phrase or picture</strong><span>Switch between Spanish and English</span></div></div>
+      <div class="help-step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg><div><strong>Tap the speaker</strong><span>Hear Spanish pronunciation</span></div></div>
+    </section>
+  </div>
   <div id="cards" class="cards" tabindex="0" aria-label="Swipe right if you knew it or left to review"></div>
 </main>
 <div id="notice" class="notice" role="status" aria-live="polite"></div>
-<script src="phrases.js?v=13"></script><script src="scene-matches.js?v=13"></script><script src="app.js?v=13"></script>
+<script src="phrases.js?v=14"></script><script src="scene-matches.js?v=14"></script><script src="app.js?v=14"></script>
 </body>
 </html>

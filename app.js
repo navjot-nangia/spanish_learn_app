@@ -68,13 +68,13 @@ function nextChoice(){
 }
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 // No random, positional, or topic fallback: scene assignments are audited per phrase.
-function artIndex(i){const tile=SCENE_MATCHES[i];return Number.isInteger(tile)&&tile>=0&&tile<64?tile:null}
+function artIndex(i){const tile=SCENE_MATCHES[i];return Number.isInteger(tile)&&tile>=0&&tile<SCENE_LABELS.length?tile:null}
 function lessonScene(i){const a=artIndex(i);return a===null?'':'<div class="scene" data-scene="'+a+'" style="'+artStyle(a)+'" aria-hidden="true"></div>'}
 function artStyle(a){return '--atlas:url(atlas'+(Math.floor(a/16)+1)+'.webp);--pos:'+((a%4)*100/3)+'% '+(Math.floor((a%16)/4)*100/3)+'%'}
 function notify(s,duration=2500){let e=$('#notice');e.textContent=s;e.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>e.classList.remove('show'),duration)}
 function speak(i){if(!('speechSynthesis'in window)){notify('Spanish audio is unavailable on this device.');return}let voices=speechSynthesis.getVoices(),v=voices.find(v=>v.localService&&v.lang==='es-MX')||voices.find(v=>v.localService&&/^es/i.test(v.lang))||voices.find(v=>v.lang==='es-MX')||voices.find(v=>/^es/i.test(v.lang));try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(P[i][0].replace(/ \/ .*/,''));u.lang=v?.lang||'es-MX';if(v)u.voice=v;u.rate=.85;u.onerror=()=>notify('Spanish speech is unavailable. Check your device voice settings.');speechSynthesis.speak(u)}catch{notify('Spanish audio is unavailable.')}} 
 function showTopics(){
-  clearGesture();if('speechSynthesis'in window)speechSynthesis.cancel();
+  toggleHelp(false,false);clearGesture();if('speechSynthesis'in window)speechSynthesis.cancel();
   lesson.hidden=true;topicScreen.hidden=false;topicScreen.scrollTop=0;cards.innerHTML='';cursor=0;
   renderTopics();
 }
@@ -104,16 +104,42 @@ function renderCompletion(){
   cards.innerHTML='<section class="completion" aria-labelledby="completion-title"><div class="completion-inner"><div class="completion-icon" aria-hidden="true">'+(complete?check:roundIcon)+'</div><p class="completion-kicker">'+esc(selected)+' · '+esc(level)+'</p><h2 id="completion-title">'+title+'</h2><p>'+esc(message)+'</p><div class="completion-progress"><div style="width:'+(p.total?Math.round(p.known/p.total*100):100)+'%"></div></div><p class="completion-count">'+p.known+' / '+p.total+' learned</p>'+primary+'<button class="completion-secondary" data-act="choose-topic">Choose another topic</button></div></section>';
   updateProgress();
 }
-function card(i){return '<section class="flashcard" data-i="'+i+'" data-illustrated="'+(artIndex(i)!==null)+'" data-long="'+(difficulty(P[i])==='Hard')+'" data-rating="'+(rating(i)||'')+'"><div class="card-inner"><div class="phrase-row"><button class="listen" data-act="listen" aria-label="Listen to Spanish">'+speaker+'</button><button class="flip" data-act="flip" aria-label="Spanish: '+esc(P[i][0])+'. Tap to switch to English" aria-pressed="false"><span class="phrase-text" lang="es">'+esc(P[i][0])+'</span><small class="flip-hint">Tap for English</small></button><span aria-hidden="true"></span></div>'+lessonScene(i)+'<div class="rating-actions" aria-label="Rate this phrase"><button class="rate review" data-act="review" aria-pressed="'+(rating(i)==='review')+'"> '+reviewArrow+' Still learning</button><button class="rate known" data-act="known" aria-pressed="'+(rating(i)==='known')+'">I knew it '+check+'</button></div></div><div class="swipe-feedback" aria-hidden="true"></div></section>'}
+function card(i){
+  const chars=Math.max(P[i][0].length,P[i][1].length),font=chars>110?23:chars>75?25:chars>43?30:chars>25?36:44;
+  return '<section class="flashcard" data-i="'+i+'" data-illustrated="'+(artIndex(i)!==null)+'" data-long="'+(difficulty(P[i])==='Hard')+'" data-rating="'+(rating(i)||'')+'"><div class="card-inner"><div class="phrase-row"><button class="listen" data-act="listen" aria-label="Listen to Spanish">'+speaker+'</button><button class="flip" data-act="flip" aria-label="Spanish: '+esc(P[i][0])+'. Tap to switch to English" aria-pressed="false" style="--phrase-max:'+font+'px"><span class="phrase-text" lang="es">'+esc(P[i][0])+'</span></button></div>'+lessonScene(i)+'</div><div class="swipe-feedback" aria-hidden="true"></div></section>'
+}
+function fitPhrase(){
+  if(!window.requestAnimationFrame)return;
+  window.requestAnimationFrame(()=>{
+    const b=cards.firstElementChild?.querySelector('.flip');
+    if(!b||!b.isConnected)return;
+    const span=b.querySelector('.phrase-text');
+    if(!span)return;
+    b.style.fontSize='';
+    let size=parseFloat(window.getComputedStyle(b).fontSize);
+    while(span.scrollHeight>b.clientHeight+1&&size>12){size-=.5;b.style.fontSize=size+'px'}
+  });
+}
+const helpButton=$('#lesson-help'),helpOverlay=$('#help-overlay'),closeHelp=$('#close-help');
+function toggleHelp(open,restore=true){
+  if(!helpOverlay||!helpButton)return;
+  helpOverlay.hidden=!open;helpButton.setAttribute('aria-expanded',String(open));
+  if(open){clearGesture();closeHelp?.focus?.();}else if(restore)helpButton.focus?.();
+}
+helpButton?.addEventListener('click',()=>toggleHelp(helpOverlay.hidden));
+closeHelp?.addEventListener('click',()=>toggleHelp(false));
+helpOverlay?.addEventListener('click',e=>{if(e.target===helpOverlay)toggleHelp(false)});
+window.addEventListener?.('resize',fitPhrase);
+
 function renderNext(){
   clearGesture();updateProgress();
   while(cursor<order.length&&rating(order[cursor])==='known')cursor++;
   if(cursor>=order.length){renderCompletion();return}
   if('speechSynthesis'in window)speechSynthesis.cancel();
-  cards.innerHTML=card(order[cursor++]);updateProgress();
+  cards.innerHTML=card(order[cursor++]);updateProgress();fitPhrase();
 }
 function openTopic(t){clearGesture();finishQuickStart();selected=t;topicScreen.hidden=true;lesson.hidden=false;beginRound()}
-function flip(c){let b=c.querySelector('.flip'),i=Number(c.dataset.i),english=b.getAttribute('aria-pressed')==='true',span=b.querySelector('span'),prior=flips.get(b);if(prior)clearTimeout(prior);b.classList.add('turning');const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;flips.set(b,setTimeout(()=>{let next=!english;span.textContent=P[i][next?1:0];span.setAttribute('lang',next?'en':'es');const hint=b.querySelector('.flip-hint');if(hint)hint.textContent=next?'Tap for Spanish':'Tap for English';b.setAttribute('aria-pressed',String(next));b.setAttribute('aria-label',(next?'English: ':'Spanish: ')+span.textContent+'. Tap to switch to '+(next?'Spanish':'English'));b.classList.toggle('is-English',next);b.classList.remove('turning');flips.delete(b)},reduce?0:125))}
+function flip(c){let b=c.querySelector('.flip'),i=Number(c.dataset.i),english=b.getAttribute('aria-pressed')==='true',span=b.querySelector('span'),prior=flips.get(b);if(prior)clearTimeout(prior);b.classList.add('turning');const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;flips.set(b,setTimeout(()=>{let next=!english;span.textContent=P[i][next?1:0];span.setAttribute('lang',next?'en':'es');b.setAttribute('aria-pressed',String(next));b.setAttribute('aria-label',(next?'English: ':'Spanish: ')+span.textContent+'. Tap to switch to '+(next?'Spanish':'English'));b.classList.toggle('is-English',next);b.classList.remove('turning');flips.delete(b);fitPhrase()},reduce?0:125))}
 function rate(c,value){
   if(!c||!c.isConnected||lesson.hidden||!c.classList.contains('flashcard')||c.dataset.advancing)return;
   if(value!=='known'&&value!=='review')return;
@@ -183,13 +209,13 @@ cards.addEventListener('click',e=>{
   if(a==='next-topic'&&completionNext){const next=completionNext;setLevel(next.level);openTopic(next.topic);return}
   if(a==='choose-topic'){showTopics();return}
   const c=e.target.closest('.flashcard');if(!c)return;
-  if(a==='known'||a==='review'){rate(c,a);return}
+  
   if(a==='listen'){speak(Number(c.dataset.i));return}
   if(a==='flip'||e.target.closest('.scene'))flip(c)
 });
-document.addEventListener('keydown',e=>{if(lesson.hidden)return;if(e.key==='Escape')showTopics();if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();if(!e.repeat)rate(cards.firstElementChild,e.key==='ArrowRight'?'known':'review');}if(e.key==='ArrowDown'||e.key==='ArrowUp')e.preventDefault()});
+document.addEventListener('keydown',e=>{if(lesson.hidden)return;if(helpOverlay&&!helpOverlay.hidden){if(e.key==='Escape'){e.preventDefault();toggleHelp(false)}return}if(e.key==='Escape')showTopics();if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();if(!e.repeat)rate(cards.firstElementChild,e.key==='ArrowRight'?'known':'review');}if(e.key==='ArrowDown'||e.key==='ArrowUp')e.preventDefault()});
 function finishWelcome(){if(welcome.hidden)return;welcome.hidden=true;showTopics();
-  if(qaMode?.[1]!==undefined){const i=Number(qaMode[1]);if(Number.isInteger(i)&&i>=0&&i<P.length){selected=P[i][3];level=difficulty(P[i]);topicScreen.hidden=true;lesson.hidden=false;order=[i];cursor=1;roundStartKnown=progress().known;cards.innerHTML=card(i);updateProgress()}}
+  if(qaMode?.[1]!==undefined){const i=Number(qaMode[1]);if(Number.isInteger(i)&&i>=0&&i<P.length){selected=P[i][3];level=difficulty(P[i]);topicScreen.hidden=true;lesson.hidden=false;order=[i];cursor=1;roundStartKnown=progress().known;cards.innerHTML=card(i);updateProgress();fitPhrase()}}
 }
 setTimeout(finishWelcome,matchMedia('(prefers-reduced-motion: reduce)').matches?100:1920);
 welcome.addEventListener('click',finishWelcome,{once:true});

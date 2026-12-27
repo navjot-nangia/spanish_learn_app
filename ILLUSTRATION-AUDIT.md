@@ -1,4 +1,10 @@
-# Illustration audit — v13
+# Illustration audit — v14
+
+All **2,966 phrases now have visual cards**. The 1,196 earlier reviewed scene assignments were preserved. 96 new illustrated scenes were generated and inspected in six 4×4 atlases; they cover 1,277 additional phrases. 493 additional phrases use curated visual cue cards that represent their key subject or action without inventing an unrelated scene. These use Noto Color Emoji art (see fonts/NotoEmoji-LICENSE.txt). No random or topic-only fallback remains. Generated families share relevant scenes across grammar variants, and art does not claim to illustrate every adjective or tense.
+
+The review page lists all cards and their visual classification. Existing phrase text, saved progress and previous atlas assets are unchanged. All visuals work offline once cached.
+
+## Historical v13 audit (before the added illustrations)
 All 2,966 bilingual phrase entries, the 64 original image tiles, and their row-major atlas positions were reviewed. Illustrations were counted as direct (core meaning visible), related (specific, relevant visual without every detail), or text-only (no suitable image). Long phrases can have several clauses and a scene cannot guarantee literal depiction of every part. No phrase or atlas files were changed.
 
 **266 direct, 930 specifically related, 1770 text-only.**
