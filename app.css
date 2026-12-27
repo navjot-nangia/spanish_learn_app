@@ -115,3 +115,12 @@ svg{width:20px;height:20px;flex-shrink:0}
 @media(max-width:360px){.topic-content h1{font-size:30px}.topic-option{gap:8px}.topic-option .topic-scene{width:48px;height:48px;flex-basis:48px}.rate{font-size:13px;gap:4px}.rate svg{width:16px;height:16px}.phrase-row{grid-template-columns:40px minmax(0,1fr);gap:8px}.listen{width:40px;height:48px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.flashcard .card-inner,.completion .completion-inner{animation:none!important;opacity:1}}
 
+
+/* Unillustrated cards become deliberate, centered phrasebook pages rather than
+   showing pictures that teach the wrong vocabulary. */
+.flashcard[data-illustrated="false"] .card-inner{gap:32px;max-width:480px}
+.flashcard[data-illustrated="false"] .phrase-row{display:flex;flex-direction:column;gap:24px}
+.flashcard[data-illustrated="false"] .phrase-row>span{display:none}
+.flashcard[data-illustrated="false"] .flip{width:100%;font-size:clamp(32px,8vw,48px);line-height:1.22;gap:16px;text-wrap:balance}
+.flashcard[data-illustrated="false"][data-long="true"] .flip{font-size:clamp(24px,6.2vw,36px);line-height:1.3}
+@media(max-height:680px){.flashcard[data-illustrated="false"] .card-inner{gap:24px}.flashcard[data-illustrated="false"] .phrase-row{gap:16px}.flashcard[data-illustrated="false"][data-long="true"] .flip{font-size:clamp(20px,5.5vw,30px)}}

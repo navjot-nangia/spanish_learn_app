@@ -14,3 +14,5 @@ Version 12: Unslop polish for an illustrated pocket phrasebook. Direction: calm,
 Design method: Unslop by Damir Sokolovsky [@heydamir](https://x.com/heydamir), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [original playbook](https://github.com/heydamir/unslop/blob/main/skills/unslop/SKILL.md). Inter font is bundled locally under the [SIL Open Font License](fonts/Inter-LICENSE.txt).
 
 Developer responsive test: open tests/responsive-preview.html to frame the live app at phone widths. Its explicit ?qa=responsive URL isolates practice progress in a dedicated QA storage namespace on the same device, leaving regular learner progress untouched.
+
+Version 13: audited every phrase against all 64 artwork tiles. A card now carries a reviewed, fixed scene index or a deliberate text-only layout when available art does not match. No random or topic-level fallback is used. See [the coverage audit](ILLUSTRATION-AUDIT.md) and [the visual phrase browser](tests/illustration-review.html).
