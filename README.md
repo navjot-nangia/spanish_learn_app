@@ -1,7 +1,7 @@
 # Scroll Spanish
 Minimal, mobile-first illustrated Spanish flashcard PWA. Choose Easy, Medium or Hard and a topic, swipe left or right and tap each phrase to switch between Spanish and English. A small speaker plays Spanish audio using available system voices. The app contains 2,966 phrase entries with reviewed visual scenes or pictorial cues for every phrase.
  
-Visit https://navjot-nangia.github.io/spanish_learn_app/ — on iPhone, Safari → Share → Add to Home Screen. Works offline after the first successful cache installation; pronunciation depends on system voice availability. No account or backend required. Swipe right (I knew it) or left (Still learning), (the eye icon shows instructions). Ratings are saved on the device. Each unlearned phrase appears at most once per round. Right-swiped phrases are permanently marked learned in local device storage and omitted from all future topics and levels. Left-swiped phrases remain for a later review round, not immediate repetition. A completion screen shows learned counts and offers the next topic or difficulty. Existing local progress from older releases is preserved.
+Visit https://navjot-nangia.github.io/spanish_learn_app/ — on iPhone, Safari → Share → Add to Home Screen. Works offline after the first successful cache installation; pronunciation depends on system voice availability. No account or backend required. Swipe right (I knew it) or left (Still learning), (the information icon shows instructions). Ratings are saved on the device. Each unlearned phrase appears at most once per round. Right-swiped phrases are permanently marked learned in local device storage and omitted from all future topics and levels. Left-swiped phrases remain for a later review round, not immediate repetition. A completion screen shows learned counts and offers the next topic or difficulty. Existing local progress from older releases is preserved.
 
 Hosted with GitHub Pages, main / root. No build step.
 
@@ -22,3 +22,5 @@ Version 14: all phrases have visual cards; revised full-pocket layout has a fixe
 V14 artwork coverage: original reviewed visual assignments (1,196), newly generated illustrated scenes (1,277 additional phrases) and semantic pictorial cue cards (493 additional phrases). Cues use large pictograms derived from Noto Color Emoji with original layout; see [license](fonts/NotoEmoji-LICENSE.txt). All assets precached for offline use.
 
 Version 15: premium editorial phrasebook refresh. Featured mixed-practice entry, consistent forest-green branding, local Inter typography, refined fixed-position illustration card, accessible progress and eye-help controls, and a polished completion sheet. The original 2,966 phrase data, matching scenes, learned-progress keys, swipe behavior and 1.2-second transition remain unchanged.
+
+Version 16: the practice guide opens from a circled information (i) icon instead of an eye. Same help dialog and gestures.
