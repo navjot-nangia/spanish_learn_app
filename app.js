@@ -88,7 +88,7 @@ function makeOrder(){
 }
 function updateProgress(){
   const p=progress(),label=$('#lesson-progress');
-  if(label){label.textContent=selected+' · '+Math.min(cursor,order.length)+'/'+order.length+' · '+p.known+' learned';label.hidden=false;}
+  if(label){label.innerHTML='<span class="progress-topic">'+esc(selected)+'</span><span class="progress-count">'+String(Math.min(cursor,order.length)).padStart(2,'0')+' / '+String(order.length).padStart(2,'0')+'</span>';label.setAttribute('aria-label',selected+', card '+Math.min(cursor,order.length)+' of '+order.length+', '+p.known+' learned');label.hidden=false;}
   const fill=$('#lesson-fill');if(fill){const completed=cards.firstElementChild?.classList.contains('completion')?order.length:Math.max(0,cursor-1);fill.style.width=(order.length?Math.min(100,completed/order.length*100):100)+'%';}
 }
 function beginRound(){
@@ -139,7 +139,7 @@ function renderNext(){
   cards.innerHTML=card(order[cursor++]);updateProgress();fitPhrase();
 }
 function openTopic(t){clearGesture();finishQuickStart();selected=t;topicScreen.hidden=true;lesson.hidden=false;beginRound()}
-function flip(c){let b=c.querySelector('.flip'),i=Number(c.dataset.i),english=b.getAttribute('aria-pressed')==='true',span=b.querySelector('span'),prior=flips.get(b);if(prior)clearTimeout(prior);b.classList.add('turning');const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;flips.set(b,setTimeout(()=>{let next=!english;span.textContent=P[i][next?1:0];span.setAttribute('lang',next?'en':'es');b.setAttribute('aria-pressed',String(next));b.setAttribute('aria-label',(next?'English: ':'Spanish: ')+span.textContent+'. Tap to switch to '+(next?'Spanish':'English'));b.classList.toggle('is-English',next);b.classList.remove('turning');flips.delete(b);fitPhrase()},reduce?0:125))}
+function flip(c){let b=c.querySelector('.flip'),i=Number(c.dataset.i),english=b.getAttribute('aria-pressed')==='true',span=b.querySelector('span'),prior=flips.get(b);if(prior)clearTimeout(prior);b.classList.add('turning');const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;flips.set(b,setTimeout(()=>{let next=!english;span.textContent=P[i][next?1:0];span.setAttribute('lang',next?'en':'es');b.setAttribute('aria-pressed',String(next));b.setAttribute('aria-label',(next?'English: ':'Spanish: ')+span.textContent+'. Tap to switch to '+(next?'Spanish':'English'));b.classList.toggle('is-English',next);b.classList.remove('turning');flips.delete(b);fitPhrase()},reduce?0:160))}
 function rate(c,value){
   if(!c||!c.isConnected||lesson.hidden||!c.classList.contains('flashcard')||c.dataset.advancing)return;
   if(value!=='known'&&value!=='review')return;
