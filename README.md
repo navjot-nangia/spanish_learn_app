@@ -24,3 +24,5 @@ V14 artwork coverage: original reviewed visual assignments (1,196), newly genera
 Version 15: premium editorial phrasebook refresh. Featured mixed-practice entry, consistent forest-green branding, local Inter typography, refined fixed-position illustration card, accessible progress and eye-help controls, and a polished completion sheet. The original 2,966 phrase data, matching scenes, learned-progress keys, swipe behavior and 1.2-second transition remain unchanged.
 
 Version 16: the practice guide opens from a circled information (i) icon instead of an eye. Same help dialog and gestures.
+
+Version 17: full semantic review of all 2,966 phrase cards by their core meaning. Action groups, noun groups and independently written phrases were reviewed; 16 new editorial illustrations, explicit companion images for compound meanings and highlighted weekday cues improve the visual match without changing the text, card position, learning progress or swipe behavior.

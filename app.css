@@ -125,3 +125,10 @@ svg{width:20px;height:20px;flex-shrink:0}
 /* Avoid atlas seam slivers at the edges while preserving each complete illustration. */
 .scene,.topic-scene{position:relative;overflow:hidden;background-image:none}
 .scene::before,.topic-scene::before{content:"";position:absolute;inset:-1.6%;background-image:var(--atlas);background-size:400% 400%;background-position:var(--pos);background-repeat:no-repeat;pointer-events:none}
+
+/* A smaller supporting scene is used only when a second concept is essential. */
+.scene-companion{position:absolute;right:8px;bottom:8px;display:block;width:34%;aspect-ratio:1;border:3px solid #fff;border-radius:12px;background-image:var(--atlas);background-size:400% 400%;background-position:var(--pos);background-repeat:no-repeat;box-shadow:0 2px 6px #11182725;pointer-events:none;z-index:1}
+.scene-week{position:absolute;left:8px;right:8px;bottom:8px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:8px;background:#ffffffed;border:1px solid #d5ddd7;border-radius:12px;box-shadow:0 2px 6px #11182715;pointer-events:none;z-index:2}
+.scene-week span{min-height:28px;display:grid;place-items:center;border-radius:6px;color:var(--secondary);font-size:clamp(11px,3vw,15px);font-weight:600}
+.scene-week .selected-day{background:var(--accent);color:white}
+@media(max-width:375px){.scene-companion{right:6px;bottom:6px;border-width:2px}.scene-week{gap:2px;padding:6px}}

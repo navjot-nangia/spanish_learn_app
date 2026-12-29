@@ -69,7 +69,13 @@ function nextChoice(){
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 // No random, positional, or topic fallback: scene assignments are audited per phrase.
 function artIndex(i){const tile=SCENE_MATCHES[i];return Number.isInteger(tile)&&tile>=0&&tile<SCENE_LABELS.length?tile:null}
-function lessonScene(i){const a=artIndex(i);return a===null?'':'<div class="scene" data-scene="'+a+'" style="'+artStyle(a)+'" aria-hidden="true"></div>'}
+function lessonScene(i){
+ const a=artIndex(i);if(a===null)return '';
+ const b=SCENE_SECONDARY[i],day=SCENE_DAY[i];
+ const companion=Number.isInteger(b)?'<span class="scene-companion" data-companion="'+b+'" style="'+artStyle(b)+'"></span>':'';
+ const week=Number.isInteger(day)?'<span class="scene-week">'+['L','M','X','J','V','S','D'].map((d,j)=>'<span'+(j===day?' class="selected-day"':'')+'>'+d+'</span>').join('')+'</span>':'';
+ return '<div class="scene" data-scene="'+a+'" style="'+artStyle(a)+'" aria-hidden="true">'+companion+week+'</div>';
+}
 function artStyle(a){return '--atlas:url(atlas'+(Math.floor(a/16)+1)+'.webp);--pos:'+((a%4)*100/3)+'% '+(Math.floor((a%16)/4)*100/3)+'%'}
 function notify(s,duration=2500){let e=$('#notice');e.textContent=s;e.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>e.classList.remove('show'),duration)}
 function speak(i){if(!('speechSynthesis'in window)){notify('Spanish audio is unavailable on this device.');return}let voices=speechSynthesis.getVoices(),v=voices.find(v=>v.localService&&v.lang==='es-MX')||voices.find(v=>v.localService&&/^es/i.test(v.lang))||voices.find(v=>v.lang==='es-MX')||voices.find(v=>/^es/i.test(v.lang));try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(P[i][0].replace(/ \/ .*/,''));u.lang=v?.lang||'es-MX';if(v)u.voice=v;u.rate=.85;u.onerror=()=>notify('Spanish speech is unavailable. Check your device voice settings.');speechSynthesis.speak(u)}catch{notify('Spanish audio is unavailable.')}} 
