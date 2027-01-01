@@ -1,4 +1,8 @@
-# Illustration audit — v14
+# Illustration audit — v18
+
+**Graphic refresh:** Replaced all 153 used emoji cue tiles (indices 160–312) with visually reviewed editorial cartoon illustrations matching the existing art direction, affecting 706 phrase cards through primary/companion assignments. The Aquí estoy card now has a dedicated 1254×1254 illustration; equipment, preparing equipment, a change of plans, and sold-out merchandise have 621×621 illustrations. Phrase text and tile assignments are unchanged. Existing original editorial illustrated scenes are retained. No photographs were added.
+
+## Historical v14 audit
 
 All **2,966 phrases now have visual cards**. The 1,196 earlier reviewed scene assignments were preserved. 96 new illustrated scenes were generated and inspected in six 4×4 atlases; they cover 1,277 additional phrases. 493 additional phrases use curated visual cue cards that represent their key subject or action without inventing an unrelated scene. These use Noto Color Emoji art (see fonts/NotoEmoji-LICENSE.txt). No random or topic-only fallback remains. Generated families share relevant scenes across grammar variants, and art does not claim to illustrate every adjective or tense.
 
