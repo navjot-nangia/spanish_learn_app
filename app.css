@@ -45,7 +45,7 @@ svg{width:20px;height:20px;flex-shrink:0}
 .topic-option:first-child small{font-size:13px;color:#E5F0E7}
 .topic-option:first-child svg{display:none}
 .topic-option:first-child:hover{background:#21483b}
-.scene,.topic-scene{display:block;background-color:#f0dfc4;background-image:var(--atlas);background-size:400% 400%;background-position:var(--pos);background-repeat:no-repeat}
+.scene,.topic-scene{display:block;background-color:#f0dfc4;background-image:var(--atlas);background-size:var(--atlas-size,400% 400%);background-position:var(--pos);background-repeat:no-repeat}
 /* Practice view. A stable picture frame, centered phrase and no permanent rating/English buttons. */
 .lesson{position:fixed;inset:0;overflow:hidden}
 .lesson-header{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(100%,608px);display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));z-index:5;background:var(--bg)}
@@ -124,10 +124,10 @@ svg{width:20px;height:20px;flex-shrink:0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.flashcard .phrase-row,.flashcard .scene,.completion .completion-inner{animation:none!important;opacity:1}}
 /* Avoid atlas seam slivers at the edges while preserving each complete illustration. */
 .scene,.topic-scene{position:relative;overflow:hidden;background-image:none}
-.scene::before,.topic-scene::before{content:"";position:absolute;inset:-1.6%;background-image:var(--atlas);background-size:400% 400%;background-position:var(--pos);background-repeat:no-repeat;pointer-events:none}
+.scene::before,.topic-scene::before{content:"";position:absolute;inset:-1.6%;background-image:var(--atlas);background-size:var(--atlas-size,400% 400%);background-position:var(--pos);background-repeat:no-repeat;pointer-events:none}
 
 /* A smaller supporting scene is used only when a second concept is essential. */
-.scene-companion{position:absolute;right:8px;bottom:8px;display:block;width:34%;aspect-ratio:1;border:3px solid #fff;border-radius:12px;background-image:var(--atlas);background-size:400% 400%;background-position:var(--pos);background-repeat:no-repeat;box-shadow:0 2px 6px #11182725;pointer-events:none;z-index:1}
+.scene-companion{position:absolute;right:8px;bottom:8px;display:block;width:34%;aspect-ratio:1;border:3px solid #fff;border-radius:12px;background-image:var(--atlas);background-size:var(--atlas-size,400% 400%);background-position:var(--pos);background-repeat:no-repeat;box-shadow:0 2px 6px #11182725;pointer-events:none;z-index:1}
 .scene-week{position:absolute;left:8px;right:8px;bottom:8px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:8px;background:#ffffffed;border:1px solid #d5ddd7;border-radius:12px;box-shadow:0 2px 6px #11182715;pointer-events:none;z-index:2}
 .scene-week span{min-height:28px;display:grid;place-items:center;border-radius:6px;color:var(--secondary);font-size:clamp(11px,3vw,15px);font-weight:600}
 .scene-week .selected-day{background:var(--accent);color:white}

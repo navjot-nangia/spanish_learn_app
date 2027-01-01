@@ -26,7 +26,7 @@ test('a completed For you level advances to the next difficulty',()=>{const a=bo
 test('every topic and level has at least 50 distinct cards and round size is 50',()=>{const a=boot();for(const level of ['Easy','Medium','Hard'])for(const topic of a.run('TOPICS')){a.open(topic,level);assert.ok(a.run('progress().total')>=50);assert.equal(a.run('order.length'),50);assert.equal(a.run('new Set(order.map(canonicalKey)).size'),50)}});
 test('incoming fade uses 1200ms, reduced motion is respected, and consecutive swipes still register',()=>{const css=fs.readFileSync(path.join(root,'app.css'),'utf8');assert.match(css,/card-fade-in 1200ms/);assert.match(css,/prefers-reduced-motion:reduce/);const a=boot();a.open();const start=a.i();a.rate('known');const next=a.i();assert.notEqual(start,next);a.rate('known');assert.notEqual(next,a.i());assert.equal(a.run('progress().known'),2)});
 test('all phrases marked learned shows global completion with no next button',()=>{const a=boot();a.run('for(let i=0;i<P.length;i++){canonicalRatings.set(canonicalKey(i),"known")};openTopic("For you")');assert.ok(a.completion);assert.match(a.cards.innerHTML,/All available phrases are learned/);assert.equal(a.run('completionNext'),null)});
-test('published PWA version and cache entries match',()=>{const h=fs.readFileSync(path.join(root,'index.html'),'utf8'),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');for(let file of ['app.js','app.css','phrases.js','scene-matches.js']){assert.ok(h.includes(file+'?v=17'));assert.ok(sw.includes(file+'?v=17'))}assert.ok(sw.includes('v17-core-meaning-sweep'));});
+test('published PWA version and cache entries match',()=>{const h=fs.readFileSync(path.join(root,'index.html'),'utf8'),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');for(let file of ['app.js','app.css','phrases.js','scene-matches.js']){assert.ok(h.includes(file+'?v=18'));assert.ok(sw.includes(file+'?v=18'))}assert.ok(sw.includes('v18-photo-refresh'));});
 
 test('responsive QA uses its own progress keys without touching live learning data',()=>{const saved=new Map();const live=boot(saved);live.open();live.rate('known');const original=saved.get('scroll-spanish.knowledge-v1');const qa=boot(saved,'?qa=responsive');qa.open();qa.rate('known');assert.equal(saved.get('scroll-spanish.knowledge-v1'),original);assert.equal(Object.keys(JSON.parse(saved.get('scroll-spanish.qa.knowledge-v1'))).length,1);});
 
@@ -66,4 +66,11 @@ test('full sweep fixes previously misleading concepts and assigns all grammatica
  assert.ok(a.run('Object.values(SCENE_DAY).every(n=>Number.isInteger(n)&&n>=0&&n<7)'));
  assert.match(a.run('lessonScene(296)'),/data-companion="260"/);assert.match(a.run('lessonScene(2032)'),/selected-day/);
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');assert.ok(sw.includes('atlas21.webp'));
+});
+
+test('Aquí estoy uses the high-resolution standalone photo, without changing the phrase',()=>{
+ const a=boot();assert.equal(a.run('P[586][0]'),'Aquí estoy');assert.equal(a.run('artIndex(586)'),203);
+ assert.match(a.run('lessonScene(586)'),/aqui-estoy\.webp/);
+ assert.match(a.run('lessonScene(586)'),/--atlas-size:cover/);
+ assert.ok(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes('aqui-estoy.webp'));
 });

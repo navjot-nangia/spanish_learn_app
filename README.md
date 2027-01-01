@@ -26,3 +26,5 @@ Version 15: premium editorial phrasebook refresh. Featured mixed-practice entry,
 Version 16: the practice guide opens from a circled information (i) icon instead of an eye. Same help dialog and gestures.
 
 Version 17: full semantic review of all 2,966 phrase cards by their core meaning. Action groups, noun groups and independently written phrases were reviewed; 16 new editorial illustrations, explicit companion images for compound meanings and highlighted weekday cues improve the visual match without changing the text, card position, learning progress or swipe behavior.
+
+Version 18: replaced 153 emoji-style visual cues with photographic learning scenes (706 primary or companion card assignments), including a full-resolution Aquí estoy image and four higher-resolution context-specific photos. Existing 2,966 phrase texts, semantic tile indices, layout, swipes, audio and local learning progress are unchanged. All new assets are generated stock-style imagery and bundled for offline use.
